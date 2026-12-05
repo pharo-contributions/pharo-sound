@@ -1,0 +1,809 @@
+=== Sound.package/WaveletCodec.class/instance/encodeFrames.from.at.into.at..st
+subclass responsibilities
+encodeFrames: frameCount from: srcSoundBuffer at: srcIndex into: dstByteArray at: dstIndex
+	"Encode the given number of frames starting at the given index in the given monophonic SoundBuffer and storing the encoded sound data into the given ByteArray starting at the given destination index. Encode only as many complete frames as will fit into the destination. Answer a pair containing the number of samples consumed and the number of bytes of compressed data produced."
+	"Note: Assume that the sender has ensured that the given number of frames will not exhaust either the source or destination buffers."
+
+	| frameBase coeffs maxVal minVal c scale nullCount frameI outFrameSize threshold sm outStream cMin val |
+	threshold := 2000.
+	fwt ifNil:
+		[samplesPerFrame := self samplesPerFrame.
+		nLevels := 8.
+		"Here are some sample mother wavelets, with the compression achieved on a
+		sample of my voice at a threshold of 2000:
+									compression achieved "
+		alpha := 0.0.  beta := 0.0.		"12.1"
+		alpha := 1.72.  beta := 1.51.	"14.0"
+		alpha := -1.86.  beta := -1.53.	"14.4"
+		alpha := 1.28.  beta := -0.86.	"15.9"
+		alpha := -1.15.  beta := 0.69.	"16.0"
+		fwt := FWT new.
+		fwt nSamples: samplesPerFrame nLevels: nLevels.
+		fwt setAlpha: alpha beta: beta].
+
+	(outStream := WriteStream on: dstByteArray from: dstIndex to: dstByteArray size)
+		nextNumber: 4 put: frameCount;
+		nextNumber: 4 put: samplesPerFrame;
+		nextNumber: 4 put: nLevels;
+		nextNumber: 4 put: alpha asIEEE32BitWord;
+		nextNumber: 4 put: beta asIEEE32BitWord.
+	frameBase := srcIndex.
+	1 to: frameCount do:
+		[:frame | 
+
+		"Copy float values into the wavelet sample array"		
+		fwt samples: ((frameBase to: frameBase + samplesPerFrame-1) 
+				collect: [:i | (srcSoundBuffer at: i) asFloat]).
+
+		"Compute the transform"
+		fwt transformForward: true.
+
+		frameI := outStream position+1.  "Reserve space for frame size"
+		outStream nextNumber: 2 put: 0.
+
+		"Determine and output the scale for this frame"
+		coeffs := fwt coeffs.
+		maxVal := 0.0.  minVal := 0.0.
+		5 to: coeffs size do:
+			[:i | c := coeffs at: i.
+			c > maxVal ifTrue: [maxVal := c].
+			c < minVal ifTrue: [minVal := c]].
+		scale := (maxVal max: minVal negated) / 16000.0.  "Will scale all to -16k..16k: 15 bits"
+		outStream nextNumber: 4 put: scale asIEEE32BitWord.
+
+		"Copy scaled values, with run-coded sequences of 0's, to destByteArray"
+		nullCount := 0.
+		cMin := threshold / scale.
+		5 to: coeffs size do:
+			[:i | c := (coeffs at: i) / scale.
+			c abs < cMin
+			ifTrue: ["Below threshold -- count nulls."
+					nullCount := nullCount + 1]
+			ifFalse: ["Above threshold -- emit prior null count and this sample."
+					nullCount > 0 ifTrue:
+						[nullCount <= 112
+						ifTrue: [outStream nextNumber: 1 put: nullCount-1]
+						ifFalse: [outStream nextNumber: 2 put: (112*256) + nullCount-1].
+						nullCount := 0].
+						val := c asInteger + 16384 + 32768.  "Map -16k..16k into 32k..64k"
+						outStream nextNumber: 2 put: val]].
+
+					nullCount > 0 ifTrue:
+						[nullCount <= 112
+						ifTrue: [outStream nextNumber: 1 put: nullCount-1]
+						ifFalse: [outStream nextNumber: 2 put: (112*256) + nullCount-1]].
+		outFrameSize := outStream position+1 - frameI - 2.  "Write frame size back at the beginning"
+		(WriteStream on: dstByteArray from: frameI to: dstByteArray size)
+			nextNumber: 2 put: outFrameSize.
+		frameBase := frameBase + samplesPerFrame].
+
+"This displays a temporary indication of compression achieved"
+sm := TextMorph new contents: (((frameBase - srcIndex) *2.0 / (outStream position+1 - dstIndex) truncateTo: 0.1) printString , ' : 1') asText allBold.
+sm position: Sensor cursorPoint + (-20@30).
+ActiveWorld addMorph: sm.
+World doOneCycleNow.
+sm delete.
+
+	outStream position > dstByteArray size ifTrue:
+		["The calling routine only provides buffer space for compression of 2:1 or better.  If you are just testing things, you can increase it to, eg, codeFrameSize := frameSize*3, which would be sufficient for a threshold of 0 (lossless conversion)."
+		self error: 'Buffer overrun'].
+
+	^ Array with: frameBase - srcIndex
+			with: outStream position+1 - dstIndex
+=== Sound.package/SoundPlayer.class/class/resumePlaying.quickStart..st
+playing
+resumePlaying: aSound quickStart: quickStart
+	"Start playing the given sound without resetting it; it will resume playing from where it last stopped. If quickStart is true, then try to start playing the given sound immediately."
+
+	| doQuickStart |
+	BaseSoundSystem soundEnabled ifFalse: [^ self].
+	doQuickStart := quickStart.
+	BaseSoundSystem soundQuickStart ifFalse: [doQuickStart := false].
+	self currentSoundSink resumePlaying: aSound quickStart: doQuickStart
+=== Sound.package/FFT.class/instance/initializeHammingWindow..st
+bulk processing
+initializeHammingWindow: alpha
+	"Initialize the windowing function to the generalized Hamming window. See F. Richard Moore, Elements of Computer Music, p. 100. An alpha of 0.54 gives the Hamming window, 0.5 gives the hanning window."
+
+	| v midPoint |
+	window := FloatArray new: n.
+	midPoint := (n + 1) / 2.0.
+	1 to: n do: [:i |
+		v := alpha + ((1.0 - alpha) * (2.0 * Float pi * ((i - midPoint) / n)) cos).
+		window at: i put: v].
+
+
+=== Sound.package/FFT.class/instance/setSize..st
+bulk processing
+setSize: anIntegerPowerOfTwo
+	"Initialize variables and tables for performing an FFT on the given number of samples. The number of samples must be an integral power of two (e.g. 1024). Prepare data for use with the fast primitive."
+
+	self nu: (anIntegerPowerOfTwo log: 2) asInteger.
+	n = anIntegerPowerOfTwo ifFalse: [self error: 'size must be a power of two'].
+	sinTable := sinTable asFloatArray.
+	permTable := permTable asWordArray.
+	realData := FloatArray new: n.
+	imagData := FloatArray new: n.
+	self initializeHammingWindow: 0.54.  "0.54 for Hamming, 0.5 for hanning"
+
+=== Sound.package/FFT.class/instance/initializeTriangularWindow.st
+bulk processing
+initializeTriangularWindow
+	"Initialize the windowing function to the triangular, or Parzen, window. See F. Richard Moore, Elements of Computer Music, p. 100."
+
+	| v |
+	window := FloatArray new: n.
+	0 to: (n // 2) - 1 do: [:i |
+		v := i / ((n // 2) - 1).
+		window at: (i + 1) put: v.
+		window at: (n - i) put: v].
+
+=== Sound.package/FFT.class/instance/transformDataFrom.startingAt..st
+bulk processing
+transformDataFrom: anIndexableCollection startingAt: index
+	"Forward transform a block of real data taken from from the given indexable collection starting at the given index. Answer a block of values representing the normalized magnitudes of the frequency components."
+
+	| j real imag out |
+	j := 0.
+	index to: index + n - 1 do: [:i |
+		realData at: (j := j + 1) put: (anIndexableCollection at: i)].
+	realData *= window.
+	imagData := FloatArray new: n.
+	self transformForward: true.
+
+	"compute the magnitudes of the complex results"
+	"note: the results are in bottom half; the upper half is just its mirror image"
+	real := realData copyFrom: 1 to: (n / 2).
+	imag := imagData copyFrom: 1 to: (n / 2).
+	out := (real * real) + (imag * imag).
+	1 to: out size do: [:i | out at: i put: (out at: i) sqrt].
+	^ out
+
+=== Sound.package/StreamingMonoSound.class/instance/positionCodecTo..st
+private
+positionCodecTo: desiredSampleIndex
+	"Position to the closest frame before the given sample index when using a codec. If using the ADPCM codec, try to ensure that it is in sync with the compressed sample stream."
+
+	| desiredFrameIndex desiredPosition tmpStream tmpCodec byteBuf bufFrames sampleBuf frameCount n startOffset |
+	(codec isKindOf: ADPCMCodec) ifFalse: [
+		"stateless codecs (or relatively stateless ones, like GSM: just jump to frame boundary"
+		desiredFrameIndex := desiredSampleIndex // codec samplesPerFrame.
+		stream position: audioDataStart + (desiredFrameIndex * codec bytesPerEncodedFrame).
+		codec reset.
+		^ self].
+
+	"compute the desired stream position"
+	desiredFrameIndex := desiredSampleIndex // codec samplesPerFrame.
+	desiredPosition := audioDataStart + (desiredFrameIndex * codec bytesPerEncodedFrame).
+
+	"copy stream and codec"
+	(stream isKindOf: FileStream)
+		ifTrue: [tmpStream := (FileStream readOnlyFileNamed: stream name) binary]
+		ifFalse: [tmpStream := stream deepCopy].
+	tmpCodec := codec copy reset.
+
+	"reset the codec and start back about 30 seconds to try to get codec in sync"
+	startOffset := ((desiredFrameIndex - 80000) max: 0) * codec bytesPerEncodedFrame.
+	tmpStream position: audioDataStart + startOffset.
+
+	"decode forward to the desired position"
+	byteBuf := ByteArray new: (32000 roundTo: codec bytesPerEncodedFrame).
+	bufFrames := byteBuf size // codec bytesPerEncodedFrame.
+	sampleBuf := SoundBuffer newMonoSampleCount: bufFrames * codec samplesPerFrame.
+	frameCount := (desiredPosition - tmpStream position) // codec bytesPerEncodedFrame.
+	[frameCount > 0] whileTrue: [
+		n := bufFrames min: frameCount.
+		tmpStream next: n * codec bytesPerEncodedFrame into: byteBuf startingAt: 1.
+		tmpCodec decodeFrames: n from: byteBuf at: 1 into: sampleBuf at: 1.
+		frameCount := frameCount - n].
+
+	codec := tmpCodec.
+	stream position: tmpStream position.
+	(tmpStream isKindOf: FileStream) ifTrue: [tmpStream close].
+=== Sound.package/StreamingMonoSound.class/instance/saveAsFileNamed.compressionType..st
+converting
+saveAsFileNamed: newFileName compressionType: compressionTypeString
+	"Store this sound in a new file with the given name using the given compression type. Useful for converting between compression formats."
+
+	| outFile |
+	outFile := (FileStream newFileNamed: newFileName) binary.
+	self storeSunAudioOn: outFile compressionType: compressionTypeString.
+	outFile close.
+
+=== Sound.package/StreamingMonoSound.class/instance/storeSunAudioOn.compressionType..st
+converting
+storeSunAudioOn: aBinaryStream compressionType: compressionName
+	"Store myself on the given stream as a monophonic sound compressed with the given type of compression. The sampling rate is reduced to 22050 samples/second if it is higher."
+
+	| fmt inBufSize samplesPerFrame outCodec compressed outSamplingRate audioWriter |
+	self pause; reset.  "stop playing and return to beginning"
+
+	fmt := SunAudioFileWriter formatCodeForCompressionType: compressionName.
+	inBufSize := 64000.
+	samplesPerFrame := 1.
+	outCodec := SunAudioFileWriter codecForFormatCode: fmt.
+	outCodec ifNotNil: [
+		samplesPerFrame := outCodec samplesPerFrame.
+		inBufSize := inBufSize roundUpTo: (2 * samplesPerFrame).
+		compressed := ByteArray new:
+			(inBufSize // samplesPerFrame) * outCodec bytesPerEncodedFrame].
+	outSamplingRate := streamSamplingRate.
+	streamSamplingRate > 22050 ifTrue: [
+		streamSamplingRate = 44100 ifFalse: [self error: 'unexpected MP3 sampling rate'].
+		outSamplingRate := 22050].
+
+	"write audio header"
+	audioWriter := SunAudioFileWriter onStream: aBinaryStream.
+	audioWriter writeHeaderSamplingRate: outSamplingRate format: fmt.
+
+	"convert and write sound data"
+	'Storing audio...' displayProgressAt: Sensor cursorPoint
+		from: 0 to: totalSamples during: [:bar | | outBuf counts inBuf samplesRemaining byteCount |
+			samplesRemaining := totalSamples.
+			[samplesRemaining > 0] whileTrue: [
+				bar value: totalSamples - samplesRemaining.
+				self loadBuffersForSampleCount: (inBufSize min: samplesRemaining).
+				inBuf := mixer sounds first samples.
+				outSamplingRate < streamSamplingRate
+					ifTrue: [outBuf := inBuf downSampledLowPassFiltering: true]
+					ifFalse: [outBuf := inBuf].
+				outCodec
+					ifNil: [audioWriter appendSamples: outBuf]
+					ifNotNil: [
+						counts := outCodec
+							encodeFrames: (outBuf size // samplesPerFrame)
+							from: outBuf at: 1
+							into: compressed at: 1.
+						byteCount := counts last.
+						byteCount = compressed size
+							ifTrue: [audioWriter appendBytes: compressed]
+							ifFalse: [audioWriter appendBytes: (compressed copyFrom: 1 to: byteCount)]].
+				samplesRemaining := samplesRemaining - inBuf monoSampleCount]].
+
+	"update audio header"
+	audioWriter updateHeaderDataSize.
+
+=== Sound.package/SunAudioFileWriter.class/instance/closeFile.st
+other
+closeFile
+	"Update the Sun audio file header to reflect the final size of the sound data. If my stream is a file stream, close it and, on a Macintosh, set the file type and creator to that used by SoundApp for Sun Audio files. (This does nothing on other platforms.)"
+
+	self ensureOpen.
+	self updateHeaderDataSize.
+	(stream isKindOf: StandardFileStream) ifTrue: [
+		stream close.
+		FilePluginPrims new setMacFileNamed: stream name type: 'ULAW' creator: 'SCPL'].
+
+=== Sound.package/SunAudioFileWriter.class/instance/appendSamples..st
+other
+appendSamples: aSoundBuffer
+	"Append the given SoundBuffer to my stream."
+
+	| swapBytes s |
+	(stream isKindOf: StandardFileStream) ifTrue: [
+		"optimization: write sound buffer directly to file"
+		swapBytes := SmalltalkImage current  isLittleEndian.
+		swapBytes ifTrue: [aSoundBuffer reverseEndianness].  "make big endian"
+		stream next: (aSoundBuffer size // 2) putAll: aSoundBuffer startingAt: 1.  "size in words"
+		swapBytes ifTrue: [aSoundBuffer reverseEndianness].  "revert to little endian"
+		^ self].
+
+	"for non-file streams:"
+	s := WriteStream on: (ByteArray new: 2 * aSoundBuffer monoSampleCount).
+	1 to: aSoundBuffer monoSampleCount do: [:i | s int16: (aSoundBuffer at: i)].
+	self appendBytes: s contents.
+
+=== Sound.package/SunAudioFileWriter.class/class/onFileNamed..st
+instance creation
+onFileNamed: fileName
+	"Answer an instance of me on a newly created file with the given name."
+
+	| file |
+	file := (FileStream newFileNamed: fileName) binary.
+	^ self new setStream: file
+
+=== Sound.package/BaseSoundSystem.class/instance/randomBitsFromSoundInput..st
+misc
+randomBitsFromSoundInput: bitCount
+	"Answer a positive integer with the given number of random bits of 'noise' from a sound input source. Typically, one would use a microphone or line input as the sound source, although many sound cards have enough thermal noise that you get random low-order sample bits even with no microphone connected. Only the least signficant bit of the samples is used. Since not all sound cards support 16-bits of sample resolution, we use the lowest bit that changes."
+	"(1 to: 10) collect: [:i | BaseSoundSystem new randomBitsFromSoundInput: 512]"
+
+	| recorder buf mid samples bitMask randomBits bit |
+	"collect some sound data"
+	recorder := SoundRecorder new clearRecordedSound.
+	recorder resumeRecording.
+	(Delay forSeconds: 1) wait.
+	recorder stopRecording.
+	buf := recorder condensedSamples.
+
+	"grab bitCount samples from the middle"
+	mid := buf monoSampleCount // 2.
+	samples := buf copyFrom: mid to: mid + bitCount - 1.
+
+	"find the least significant bit that varies"
+	bitMask := 1.
+	[bitMask < 16r10000 and:
+	 [(samples collect: [:s | s bitAnd: bitMask]) asSet size < 2]]
+		whileTrue: [bitMask := bitMask bitShift: 1].
+	bitMask = 16r10000 ifTrue: [^ self error: 'sound samples do not vary'].
+
+	"pack the random bits into a positive integer"
+	randomBits := 0.
+	1 to: samples size do: [:i |
+		bit := ((samples at: i) bitAnd: bitMask) = 0 ifTrue: [0] ifFalse: [1].
+		randomBits := (randomBits bitShift: 1) + bit].
+
+	^ randomBits	
+
+=== Sound.package/SoundDriver.class/class/masterVolumeFindSettingsOn..st
+testing
+masterVolumeFindSettingsOn: aBuilder
+	<systemsettings>
+	(aBuilder range: #masterVolume)
+		target: #SDL2SoundSink;
+		label: 'Master Volume' translated;
+		description: 'Set the master volume between 0 and 100 percent' translated;
+		parent: #soundEnabled;
+		default: 100;
+		range: (0 to: 100)
+=== Sound.package/LoopedSampledSound.class/instance/storeSampleCount.bigEndian.on..st
+file i/o
+storeSampleCount: samplesToStore bigEndian: bigEndianFlag on: aBinaryStream
+	"Store my samples on the given stream at the current SoundPlayer sampling rate. If bigFlag is true, then each 16-bit sample is stored most-significant byte first (AIFF files), otherwise it is stored least-significant byte first (WAV files)."
+
+	| reverseBytes |
+	(self isStereo or: [self samplingRate ~= originalSamplingRate]) ifTrue: [
+		^ super storeSampleCount: samplesToStore bigEndian: bigEndianFlag on: aBinaryStream].
+
+	"optimization: if I'm not stereo and sampling rates match, just store my buffer"
+	reverseBytes := bigEndianFlag ~= SmalltalkImage current  isBigEndian.
+	reverseBytes ifTrue: [leftSamples reverseEndianness].
+	(aBinaryStream isKindOf: StandardFileStream)
+		ifTrue: [  "optimization for files: write sound buffer directly to file"
+			aBinaryStream next: (leftSamples size // 2) putAll: leftSamples startingAt: 1]  "size in words"
+		ifFalse: [  "for non-file streams:"
+			1 to: leftSamples monoSampleCount do: [:i | aBinaryStream int16: (leftSamples at: i)]].
+	reverseBytes ifTrue: [leftSamples reverseEndianness].  "restore to original endianness"
+
+=== Sound.package/SampledSound.class/instance/storeSampleCount.bigEndian.on..st
+file i/o
+storeSampleCount: samplesToStore bigEndian: bigEndianFlag on: aBinaryStream
+	"Store my samples on the given stream at the current SoundPlayer sampling rate. If bigFlag is true, then each 16-bit sample is stored most-significant byte first (AIFF files), otherwise it is stored least-significant byte first (WAV files)."
+
+	| reverseBytes |
+	self samplingRate ~= originalSamplingRate ifTrue: [
+		^ super storeSampleCount: samplesToStore bigEndian: bigEndianFlag on: aBinaryStream].
+
+	"optimization: if sampling rates match, just store my buffer"
+	reverseBytes := bigEndianFlag ~= SmalltalkImage current  isBigEndian.
+	reverseBytes ifTrue: [samples reverseEndianness].
+	(aBinaryStream isKindOf: StandardFileStream)
+		ifTrue: [  "optimization for files: write sound buffer directly to file"
+			aBinaryStream next: (samples size // 2) putAll: samples startingAt: 1]  "size in words"
+		ifFalse: [  "for non-file streams:"
+			1 to: samples monoSampleCount do: [:i | aBinaryStream int16: (samples at: i)]].
+	reverseBytes ifTrue: [samples reverseEndianness].  "restore to original endianness"
+
+=== Sound.package/SampledSound.class/instance/volumeForm.from.to.nSamplesPerPixel..st
+sound tracks
+volumeForm: height from: start to: stop nSamplesPerPixel: nPerPixel
+	"Note: nPerPixel can be Integer or Float for pixel-perfect alignment."
+	"In an inspector of a samplesSound...
+		self currentWorld addMorph: (ImageMorph new image:
+			(self volumeForm: 32 from: 1 to: samples size nSamplesPerPixel: 225))
+	"
+	| volPlot width max |
+	width := stop-start//nPerPixel.
+	volPlot := Form extent: width@height.
+	(start max: 1) to: (stop min: samples size)-nPerPixel by: nPerPixel do:
+		[:i | | sample min vol | min:= max:= 0.
+		i asInteger to: (i+nPerPixel-1) asInteger by: 4 do:  "by: 4 makes it faster yet looks the same"
+			[:j | sample := samples at: j.
+			sample < min ifTrue: [min := sample].
+			sample > max ifTrue: [max := sample]].
+		vol := (max - min) * height // 65536.
+		volPlot fillBlack: ((i-start//nPerPixel) @ (height-vol//2) extent: 1@(vol+1))].
+	^ volPlot
+	
+
+=== Sound.package/SampledSound.class/class/beepSound.st
+coffee cup clink
+beepSound
+	"Beep in the presence of the sound system. Not to be used directly - use Beeper class>>beep
+	or Beeper class>>beepPrimitive instead."
+
+	^ self new
+		setSamples: self coffeeCupClink samplingRate: 12000;
+		yourself 
+			
+=== Sound.package/SampledSound.class/class/beep.st
+coffee cup clink
+beep
+	"Beep in the presence of the sound system.
+	Not to be used directly - use Beeper class>>beep
+	or Beeper class>>beepPrimitive instead."
+
+	self beepSound play
+			
+=== Sound.package/SampledSound.class/class/universalSoundKeys.st
+sound library
+universalSoundKeys
+ 	"Answer a list of the sound-names that are expected to be found in the SoundLibrary of every image."
+ 
+ 	^ #()
+ 
+ 
+=== Sound.package/SampledSound.class/class/soundNamed..st
+sound library
+soundNamed: aString
+	"Answer the sound of the given name, or, if there is no sound of that name, put up an informer so stating, and answer nil"
+
+	"(SampledSound soundNamed: 'shutterClick') play"
+
+	^ self soundNamed: aString ifAbsent: [Beeper default]
+=== Sound.package/SampledSound.class/class/fromWaveFileNamed..st
+instance creation
+fromWaveFileNamed: fileName
+	"(SampledSound fromWaveFileNamed: 'c:\windows\media\chimes.wav') play"
+	"| snd fd |
+	fd := FileDirectory on:'c:\windows\media\'.
+	fd fileNames do: [:n |
+		(n asLowercase endsWith: '.wav')
+			ifTrue: [
+				snd := SampledSound fromWaveFileNamed: (fd pathName,n).
+				snd play.
+				SoundPlayer waitUntilDonePlaying: snd]]."
+
+	^self fromWaveStream: (FileStream oldFileNamed: fileName)
+
+=== Sound.package/AbstractSound.class/instance/storeSunAudioOnFileNamed..st
+file i/o
+storeSunAudioOnFileNamed: fileName
+	"Store this sound as an uncompressed Sun audio file of the given name."
+
+	| f |
+	f := (FileStream fileNamed: fileName) binary.
+	[ self storeSunAudioSamplesOn: f]
+		ensure: [ f close ]
+=== Sound.package/AbstractSound.class/instance/storeSampleCount.bigEndian.on..st
+file i/o
+storeSampleCount: samplesToStore bigEndian: bigEndianFlag on: aBinaryStream
+	"Store my samples on the given stream at the current SoundPlayer sampling rate. If bigFlag is true, then each 16-bit sample is stored most-significant byte first (AIFF files), otherwise it is stored least-significant byte first (WAV files). If self isStereo is true, both channels are stored, creating a stereo file. Otherwise, only the left channel is stored, creating a mono file."
+
+	| bufSize stereoBuffer reverseBytes remaining out |
+	self reset.
+	bufSize := (2 * self samplingRate rounded) min: samplesToStore.  "two second buffer"
+	stereoBuffer := SoundBuffer newStereoSampleCount: bufSize.
+	reverseBytes := EndianDetector isBigEndian.
+
+	"'Storing audio...'"
+remaining := samplesToStore.
+			[remaining > 0] whileTrue: [
+
+				stereoBuffer primFill: 0.  "clear the buffer"
+				self playSampleCount: (bufSize min: remaining) into: stereoBuffer startingAt: 1.
+				out := self isStereo
+						ifTrue: [stereoBuffer]
+						ifFalse: [stereoBuffer extractLeftChannel].
+				reverseBytes ifTrue: [out reverseEndianness].
+				(aBinaryStream isKindOf: StandardFileStream)
+					ifTrue: [  "optimization for files: write sound buffer directly to file"
+						aBinaryStream next: (out size // 2) putAll: out startingAt: 1]  "size in words"
+					ifFalse: [  "for non-file streams:"
+						1 to: out monoSampleCount do: [:i | aBinaryStream int16: (out at: i)]].
+				remaining := remaining - bufSize.].
+=== Sound.package/AbstractSound.class/instance/storeWAVOnFileNamed..st
+file i/o
+storeWAVOnFileNamed: fileName
+	"Store this sound as a 16-bit Windows WAV file of the given name."
+
+	| f |
+	f := (FileStream fileNamed: fileName) binary.
+	[ self storeWAVSamplesOn: f ]
+		ensure: [ f close ]
+=== Sound.package/AbstractSound.class/instance/storeAIFFOnFileNamed..st
+file i/o
+storeAIFFOnFileNamed: fileName
+	"Store this sound as a AIFF file of the given name."
+
+	| f |
+	f := (FileStream fileNamed: fileName) binary.
+	[ self storeAIFFSamplesOn: f ]
+		ensure: [ f close ]
+
+=== Sound.package/AbstractSound.class/class/fileInSoundLibraryNamed..st
+sound library-file in/out
+fileInSoundLibraryNamed: fileName
+	"File in the sound library with the given file name, and add its contents to the current sound library."
+
+	| s newSounds |
+	s := FileStream oldFileNamed: fileName.
+	[ newSounds := s fileInObjectAndCode ]
+		ensure: [ s close ].
+	newSounds associationsDo: [:assoc | 
+		self storeFiledInSound: assoc value named: assoc key].
+	AbstractSound updateScorePlayers.
+	Smalltalk garbageCollect.  "Large objects may have been released"
+
+=== Sound.package/AbstractSound.class/class/fileOutSoundLibrary..st
+sound library-file in/out
+fileOutSoundLibrary: aDictionary
+	"File out the given dictionary, which is assumed to contain sound and instrument objects keyed by their names."
+	"Note: This method is separated out so that one can file out edited sound libraries, as well as the system sound library. To make such a collection, you can inspect AbstractSound sounds and remove the items you don't want. Then do: 'AbstractSound fileOutSoundLibrary: self' from the Dictionary inspector."
+
+	| fileName refStream |
+	(aDictionary isKindOf: Dictionary)
+		ifFalse: [self error: 'arg should be a dictionary of sounds'].
+	fileName := UIManager default request: 'Sound library file name?'.
+	fileName isEmptyOrNil ifTrue: [^ self].
+	refStream := StandardFileStream fileNamed: fileName, '.sounds'.
+	[ refStream nextPut: aDictionary ]
+		ensure: [ refStream close ]
+=== Sound.package/AbstractSound.class/class/testFMInteractively.st
+examples
+testFMInteractively
+	"Experiment with different settings of the FM modulation and multiplier settings interactively by moving the mouse. The top-left corner of the screen is 0 for both parameters. Stop when the mouse is pressed."
+	"AbstractSound testFMInteractively"
+
+	| s mousePt lastVal status mod ratio |
+	SoundPlayer startPlayerProcessBufferSize: 1100 rate: 11025 stereo: false.
+	s := FMSound pitch: 440.0 duration: 200.0 loudness: 0.2.
+
+	SoundPlayer playSound: s.
+	lastVal := nil.
+	[Sensor anyButtonPressed] whileFalse: [
+		mousePt := Sensor cursorPoint.
+		mousePt ~= lastVal ifTrue: [
+			mod := mousePt x asFloat / 20.0.
+			ratio := mousePt y asFloat / 20.0.
+			s modulation: mod ratio: ratio.
+			lastVal := mousePt.
+			status :=
+'mod: ', mod printString, '
+ratio: ', ratio printString.
+			status displayOn: Display at: 10@10]].
+
+	SoundPlayer shutDown.
+
+=== Sound.package/AbstractSound.class/class/unloadSampledTimbres.st
+examples-bach fugue
+unloadSampledTimbres
+	"This can be done to unload those bulky sampled timbres to shrink the image. The unloaded sounds are replaced by a well-known 'unloaded sound' object to enable the unloaded sounds to be detected when the process is reversed."
+	"AbstractSound unloadSampledTimbres"
+
+	Sounds keysAndValuesDo: [:soundName : sound|
+		((sound isKindOf: SampledInstrument) or:
+		 [sound isKindOf: LoopedSampledSound]) ifTrue: [
+			Sounds at: soundName put: self unloadedSound]].
+	self updateScorePlayers.
+	Smalltalk garbageCollect.
+
+=== Sound.package/SoundSink.class/instance/mixAndEnqueueNextAudioBufferOfSize..st
+mixing process
+mixAndEnqueueNextAudioBufferOfSize: sampleCount
+	| volume |
+	"TODO: look into placing volume calculations somwhere else, with less action"
+	volume := (SDL2SoundSink masterVolume * 100 asInteger).
+	buffer primFill: 0.
+	activeSoundsMutex critical: [
+		activeSounds := activeSounds select: [ :snd | snd samplesRemaining > 0 ].
+		activeSounds do: [ :each |
+			each playSampleCount: sampleCount into: buffer startingAt: 1
+		].
+		activeSounds ifNotEmpty: [ buffer normalized: volume ].
+	].
+	
+	self doEnqueueAudioBuffer: buffer count: sampleCount.
+
+=== Sound.package/SonogramMorph.class/instance/plotColumn..st
+all
+plotColumn: dataArray 
+	| chm1 i normVal r |
+	columnForm unhibernate.
+	chm1 := columnForm height - 1.
+	0 to: chm1
+		do: 
+			[:y | 
+			i := y * (dataArray size - 1) // chm1 + 1.
+			normVal := ((dataArray at: i) - minVal) / (maxVal - minVal).
+			normVal := normVal max: 0.0.
+			normVal := normVal min: 1.0.
+			columnForm bits at: chm1 - y + 1
+				put: (pixValMap at: (normVal * 255.0) truncated + 1)].
+	(lastX := lastX + 1) > (image width - 1) ifTrue: [self scroll].
+	image 
+		copy: (r := lastX @ 0 extent: 1 @ image height)
+		from: (32 // image depth - 1) @ 0
+		in: columnForm
+		rule: Form over.
+	"self changed."
+	self invalidRect: (r translateBy: self position)
+=== Sound.package/SonogramMorph.class/instance/scroll.st
+all
+scroll
+	image copy: (scrollDelta@0 extent: (image width-scrollDelta)@image height)
+			from: image to: 0@0 rule: Form over.
+	lastX := lastX - scrollDelta.
+	self changed
+=== Sound.package/SonogramMorph.class/instance/extent..st
+geometry
+extent: newExtent
+	super image: (Form extent: newExtent depth: Display depth).
+	lastX := -1.
+	columnForm := Form extent: (32//image depth)@(image height) depth: image depth.
+	pixValMap := ((1 to: 256) collect:
+			[:i | columnForm pixelValueFor: (Color gray: (256-i)/255.0)])
+		as: Bitmap.
+
+=== Sound.package/CompressedSoundData.class/instance/codecName.st
+accessing
+codecName
+	"Answer the name of the sound codec used to compress this sound. Typically, this is the name of a class that can be used to decode the sound, but it is possible that the codec has not yet been implemented or is not filed into this image."
+
+	^ codecName
+
+=== Sound.package/SoundBuffer.class/instance/saveAsAIFFFileSamplingRate.on..st
+utilities
+saveAsAIFFFileSamplingRate: rate on: aBinaryStream
+	"Store this mono sound buffer in AIFF file format with the given sampling rate on the given stream."
+
+	| sampleCount s swapBytes |
+	sampleCount := self monoSampleCount.
+	aBinaryStream nextPutAll: 'FORM' asByteArray.
+	aBinaryStream nextInt32Put: (2 * sampleCount) + ((7 * 4) + 18).
+	aBinaryStream nextPutAll: 'AIFF' asByteArray.
+	aBinaryStream nextPutAll: 'COMM' asByteArray.
+	aBinaryStream nextInt32Put: 18.
+	aBinaryStream nextNumber: 2 put: 1.  "channels"
+	aBinaryStream nextInt32Put: sampleCount.
+	aBinaryStream nextNumber: 2 put: 16.  "bits/sample"
+	self storeExtendedFloat: rate on: aBinaryStream.
+	aBinaryStream nextPutAll: 'SSND' asByteArray.
+	aBinaryStream nextInt32Put: (2 * sampleCount) + 8.
+	aBinaryStream nextInt32Put: 0.
+	aBinaryStream nextInt32Put: 0.
+
+	(aBinaryStream isKindOf: StandardFileStream) ifTrue: [
+		"optimization: write sound buffer directly to file"
+		swapBytes := SmalltalkImage current  isLittleEndian.
+		swapBytes ifTrue: [self reverseEndianness].  "make big endian"
+		aBinaryStream next: (self size // 2) putAll: self startingAt: 1.  "size in words"
+		swapBytes ifTrue: [self reverseEndianness].  "revert to little endian"
+		^ self].
+
+	1 to: sampleCount do: [:i |
+		s := self at: i.
+		aBinaryStream nextPut: ((s bitShift: -8) bitAnd: 16rFF).
+		aBinaryStream nextPut: (s bitAnd: 16rFF)].
+
+=== SoundMorphicUserInterface.package/ScorePlayerMorph.class/instance/openMIDIFile.st
+initialization
+openMIDIFile
+	"Open a MIDI score and re-init controls..."
+	| score fileName f player |
+	self flag: #toFix.
+	fileName := UIManager default chooseFileWithSuffixFromList: #('.mid' '.midi')
+					withCaption: 'Choose a MIDI file to open' translated.
+	(fileName isNil or: [ fileName == #none ])
+		ifTrue: [^ self inform: 'No .mid/.midi files found in the Pharo directory' translated].
+	f := FileStream readOnlyFileNamed: fileName.
+	score := (MIDIFileReader new readMIDIFrom: f binary) asScore.
+	f close.
+	player := ScorePlayer onScore: score.
+	self onScorePlayer: player title: fileName
+=== SoundMorphicUserInterface.package/ScorePlayerMorph.class/class/playMidiFile..st
+class initialization
+playMidiFile: fullName
+	"Play a MIDI file."
+ 
+	Smalltalk at: #MIDIFileReader ifPresent: [:midiReader |
+			| f score |
+			f := (FileStream oldFileNamed: fullName) binary.
+			score := (midiReader new readMIDIFrom: f) asScore.
+			f close.
+			self openOn: score title: (fullName asFileReference baseName)]
+
+=== SoundMorphicUserInterface.package/SpectrumAnalyzerMorph.class/instance/showSonogram.st
+private
+showSonogram
+	"Display a sonogram showing the frequency spectrum versus time."
+
+	| zeros h w |
+	displayType := 'sonogram'.
+	self removeAllDisplays.
+	h := fft n // 2.
+	h := h min: 512 max: 64.
+	w := 400.
+	sonogramMorph :=
+		SonogramMorph new
+			extent: w@h
+			minVal: 0.0
+			maxVal: 1.0
+			scrollDelta: w.
+	zeros := Array new: sonogramMorph height withAll: 0.
+	sonogramMorph width timesRepeat: [sonogramMorph plotColumn: zeros].
+	self addMorphBack: sonogramMorph.
+	self extent: 10@10.  "shrink to minimum size"
+
+=== SoundMorphicUserInterface.package/SpectrumAnalyzerMorph.class/instance/showSignal.st
+private
+showSignal
+	"Display the actual signal waveform."
+
+	displayType := 'signal'.
+	self removeAllDisplays.
+	graphMorph := GraphMorph new.
+	graphMorph extent: (400 + (2 * graphMorph borderWidth))@128.
+	graphMorph data: (Array new: 100 withAll: 0).
+	graphMorph color: (Color r: 0.8 g: 1.0 b: 1.0).
+	self addMorphBack: graphMorph.
+	self extent: 10@10.  "shrink to minimum size"
+
+=== SoundMorphicUserInterface.package/SpectrumAnalyzerMorph.class/instance/showSpectrum.st
+private
+showSpectrum
+	"Display the frequency spectrum."
+
+	displayType := 'spectrum'.
+	self removeAllDisplays.
+	graphMorph := GraphMorph new.
+	graphMorph extent: ((fft n // 2) + (2 * graphMorph borderWidth))@128.
+	graphMorph data: (Array new: fft n // 2 withAll: 0).
+	self addMorphBack: graphMorph.
+	self extent: 10@10.  "shrink to minimum size"
+
+=== SoundMorphicUserInterface.package/GraphMorph.class/instance/drawOn..st
+drawing
+drawOn: aCanvas 
+	| c |
+	cachedForm isNil 
+		ifTrue: 
+			[c := Display defaultCanvasClass extent: bounds extent.
+			c translateBy: bounds origin negated
+				during: [:tempCanvas | self drawDataOn: tempCanvas].
+			cachedForm := c form].
+	aCanvas 
+		cache: bounds
+		using: cachedForm
+		during: [:cachingCanvas | self drawDataOn: cachingCanvas].
+	self drawCursorOn: aCanvas
+=== SoundMorphicUserInterface.package/GraphMorph.class/instance/playOnce.st
+commands
+playOnce
+
+	| scaledData scale |
+	data isEmpty ifTrue: [^ self].  "nothing to play"
+	scale := 1.
+	data do: [:v |
+		| absV |
+		(absV := v abs) > scale ifTrue: [scale := absV]].
+	scale := 32767.0 / scale.
+	scaledData := SoundBuffer newMonoSampleCount: data size.
+	1 to: data size do: [:i | scaledData at: i put: (scale * (data at: i)) truncated].
+	SoundSystem current playSampledSound: scaledData rate: 11025.
+
+=== SoundMorphicUserInterface.package/EnvelopeEditorMorph.class/instance/saveToDisk..st
+menu
+saveToDisk: evt
+	| newName f |
+	newName := UIManager default request: 'Please confirm name for save...' translated
+						initialAnswer: soundName.
+	newName isEmptyOrNil ifTrue: [^ self].
+	f := FileStream newFileNamed: newName , '.fmp'.
+	sound storeOn: f.
+	f close
+=== SoundMorphicUserInterface.package/EnvelopeEditorMorph.class/instance/saveLibToDisk..st
+menu
+saveLibToDisk: evt
+	"Save the library to disk"
+
+	| newName f snd |
+	newName := UIManager default request: 'Please confirm name for library...' translated
+						initialAnswer: 'MySounds'.
+	newName isEmptyOrNil ifTrue: [^ self].
+	f := FileStream newFileNamed: newName , '.fml'.
+	AbstractSound soundNames do:
+		[:name | snd := AbstractSound soundNamed: name.
+		"snd isStorable" true ifTrue: [f nextChunkPut: 'AbstractSound soundNamed: ' , name , ' put: ' , snd storeString; cr; cr]
+			ifFalse: [self inform: name , ' is not currently storable']].
+	f close

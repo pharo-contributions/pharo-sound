@@ -1,4 +1,0 @@
-speaker
-stopSound
-
-	SoundPlayer shutDown.
