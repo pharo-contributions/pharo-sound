@@ -1,6 +1,6 @@
 snapshotting
 shutDown
-	"Stop player process, for example before snapshotting."
+	"Stop playing, for example before snapshotting."
 
-	self stopPlayerProcess.
+	SoundDriver reset.
 	ReverbState := nil.

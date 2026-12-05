@@ -7,7 +7,7 @@ transformDataFrom: anIndexableCollection startingAt: index
 	index to: index + n - 1 do: [:i |
 		realData at: (j := j + 1) put: (anIndexableCollection at: i)].
 	realData *= window.
-	imagData := FloatArray new: n.
+	imagData := Float32Array new: n.
 	self transformForward: true.
 
 	"compute the magnitudes of the complex results"

@@ -4,4 +4,4 @@ soundNamed: aString
 
 	"(SampledSound soundNamed: 'shutterClick') play"
 
-	^ self soundNamed: aString ifAbsent: [Beeper default]
+	^ self soundNamed: aString ifAbsent: [self beepSound]

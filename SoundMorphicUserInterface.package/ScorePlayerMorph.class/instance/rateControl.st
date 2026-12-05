@@ -2,7 +2,7 @@ layout
 rateControl
 
 	| rateSlider middleLine r |
-	rateSlider := SimpleSliderMorph new
+	rateSlider := SoundSliderMorph new
 		color: color;
 		sliderColor: Color gray;
 		extent: 180@2;

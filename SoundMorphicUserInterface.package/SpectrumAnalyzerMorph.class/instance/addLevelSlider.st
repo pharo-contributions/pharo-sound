@@ -2,7 +2,7 @@ private
 addLevelSlider
 
 	| levelSlider r |
-	levelSlider := SimpleSliderMorph new
+	levelSlider := SoundSliderMorph new
 		color: color;
 		extent: 100@2;
 		target: soundInput;

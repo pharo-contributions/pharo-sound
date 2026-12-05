@@ -3,7 +3,7 @@ panAndVolControlsFor: trackIndex
 
 	| volSlider panSlider c r middleLine pianoRollColor |
 	pianoRollColor := (Color wheel: scorePlayer score tracks size) at: trackIndex.
-	volSlider := SimpleSliderMorph new
+	volSlider := SoundSliderMorph new
 		color: color;
 		sliderColor: pianoRollColor;
 		extent: 101@2;
@@ -13,7 +13,7 @@ panAndVolControlsFor: trackIndex
 		minVal: 0.0;
 		maxVal: 1.0;
 		adjustToValue: (scorePlayer volumeForTrack: trackIndex).
-	panSlider := SimpleSliderMorph new
+	panSlider := SoundSliderMorph new
 		color: color;
 		sliderColor: pianoRollColor;
 		extent: 101@2;

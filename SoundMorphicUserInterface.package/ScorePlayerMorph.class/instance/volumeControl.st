@@ -2,7 +2,7 @@ layout
 volumeControl
 
 	| volumeSlider r |
-	volumeSlider := SimpleSliderMorph new
+	volumeSlider := SoundSliderMorph new
 		color: color;
 		sliderColor: Color gray;
 		extent: 80@2;

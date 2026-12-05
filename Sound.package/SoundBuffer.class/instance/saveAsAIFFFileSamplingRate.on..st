@@ -2,7 +2,7 @@ utilities
 saveAsAIFFFileSamplingRate: rate on: aBinaryStream
 	"Store this mono sound buffer in AIFF file format with the given sampling rate on the given stream."
 
-	| sampleCount s swapBytes |
+	| sampleCount s |
 	sampleCount := self monoSampleCount.
 	aBinaryStream nextPutAll: 'FORM' asByteArray.
 	aBinaryStream nextInt32Put: (2 * sampleCount) + ((7 * 4) + 18).
@@ -17,14 +17,6 @@ saveAsAIFFFileSamplingRate: rate on: aBinaryStream
 	aBinaryStream nextInt32Put: (2 * sampleCount) + 8.
 	aBinaryStream nextInt32Put: 0.
 	aBinaryStream nextInt32Put: 0.
-
-	(aBinaryStream isKindOf: StandardFileStream) ifTrue: [
-		"optimization: write sound buffer directly to file"
-		swapBytes := SmalltalkImage current  isLittleEndian.
-		swapBytes ifTrue: [self reverseEndianness].  "make big endian"
-		aBinaryStream next: (self size // 2) putAll: self startingAt: 1.  "size in words"
-		swapBytes ifTrue: [self reverseEndianness].  "revert to little endian"
-		^ self].
 
 	1 to: sampleCount do: [:i |
 		s := self at: i.

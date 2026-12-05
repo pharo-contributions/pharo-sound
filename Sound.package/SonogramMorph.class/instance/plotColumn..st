@@ -1,6 +1,7 @@
 all
 plotColumn: dataArray 
-	| chm1 i normVal r |
+	| chm1 i normVal r image |
+	image := self form.
 	columnForm unhibernate.
 	chm1 := columnForm height - 1.
 	0 to: chm1

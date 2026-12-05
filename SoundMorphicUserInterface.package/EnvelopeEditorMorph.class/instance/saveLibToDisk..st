@@ -2,13 +2,13 @@ menu
 saveLibToDisk: evt
 	"Save the library to disk"
 
-	| newName f snd |
+	| newName snd |
 	newName := UIManager default request: 'Please confirm name for library...' translated
 						initialAnswer: 'MySounds'.
 	newName isEmptyOrNil ifTrue: [^ self].
-	f := FileStream newFileNamed: newName , '.fml'.
-	AbstractSound soundNames do:
-		[:name | snd := AbstractSound soundNamed: name.
-		"snd isStorable" true ifTrue: [f nextChunkPut: 'AbstractSound soundNamed: ' , name , ' put: ' , snd storeString; cr; cr]
-			ifFalse: [self inform: name , ' is not currently storable']].
-	f close
+	(newName , '.fml') asFileReference ensureDelete; writeStreamDo: [ :f | | chunks |
+		chunks := ChunkWriteStream on: f.
+		AbstractSound soundNames do:
+			[:name | snd := AbstractSound soundNamed: name.
+			chunks nextPut: 'AbstractSound soundNamed: ' , name printString , ' put: ' , snd storeString.
+			f cr; cr ] ]

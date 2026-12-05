@@ -6,7 +6,8 @@
 	"pools" : [ ],
 	"classvars" : [
 		"CurrentDriver",
-		"CurrentDriverSession"
+		"CurrentDriverSession",
+		"MasterVolume"
 	],
 	"instvars" : [
 		"mixerSounds",

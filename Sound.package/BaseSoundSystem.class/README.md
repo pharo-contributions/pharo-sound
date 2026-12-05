@@ -1,3 +1,6 @@
-This is the normal sound system in Squeak and is registered in SoundService - an AppRegistry - so that a small highlevel protocol for playing sounds can be used in a pluggable fashion.
+I am the sound system of the image: I play named and sampled sounds and beeps through SoundPlayer.
 
-More information available in superclass.
+Pharo used to provide my superclass SoundSystem; it no longer exists, so I now also hold the class-side state it provided (the current sound system and the soundEnabled setting).
+
+	BaseSoundSystem current beep.
+	BaseSoundSystem soundEnabled: false.

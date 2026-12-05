@@ -4,7 +4,6 @@ playMidiFile: fullName
  
 	Smalltalk at: #MIDIFileReader ifPresent: [:midiReader |
 			| f score |
-			f := (FileStream oldFileNamed: fullName) binary.
+			f := ReadStream on: fullName asFileReference binaryReadStream upToEnd.
 			score := (midiReader new readMIDIFrom: f) asScore.
-			f close.
 			self openOn: score title: (fullName asFileReference baseName)]

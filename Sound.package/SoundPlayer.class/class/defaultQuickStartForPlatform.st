@@ -1,4 +1,4 @@
 settings
 defaultQuickStartForPlatform
 
-	^ Smalltalk os platformName = 'Mac OS'.
+	^ OSPlatform current isMacOS

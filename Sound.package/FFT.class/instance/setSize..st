@@ -6,6 +6,6 @@ setSize: anIntegerPowerOfTwo
 	n = anIntegerPowerOfTwo ifFalse: [self error: 'size must be a power of two'].
 	sinTable := sinTable asFloatArray.
 	permTable := permTable asWordArray.
-	realData := FloatArray new: n.
-	imagData := FloatArray new: n.
+	realData := Float32Array new: n.
+	imagData := Float32Array new: n.
 	self initializeHammingWindow: 0.54.  "0.54 for Hamming, 0.5 for hanning"

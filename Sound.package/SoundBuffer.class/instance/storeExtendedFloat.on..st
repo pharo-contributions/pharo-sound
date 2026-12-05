@@ -15,4 +15,4 @@ storeExtendedFloat: aNumber on: aBinaryStream
 	isNeg ifTrue: [exp := exp bitOr: 16r8000].  "set sign bit"
 	aBinaryStream nextPut: ((exp bitShift: -8) bitAnd: 16rFF).
 	aBinaryStream nextPut: (exp bitAnd: 16rFF).
-	8 to: 1 by: -1 do: [:i | aBinaryStream nextPut: (mantissa digitAt: i)].
+	8 to: 1 by: -1 do: [:i | aBinaryStream nextPut: (mantissa byteAt: i)].

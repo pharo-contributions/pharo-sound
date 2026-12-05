@@ -15,9 +15,7 @@ positionCodecTo: desiredSampleIndex
 	desiredPosition := audioDataStart + (desiredFrameIndex * codec bytesPerEncodedFrame).
 
 	"copy stream and codec"
-	(stream isKindOf: FileStream)
-		ifTrue: [tmpStream := (FileStream readOnlyFileNamed: stream name) binary]
-		ifFalse: [tmpStream := stream deepCopy].
+	tmpStream := stream deepCopy.
 	tmpCodec := codec copy reset.
 
 	"reset the codec and start back about 30 seconds to try to get codec in sync"
@@ -37,4 +35,3 @@ positionCodecTo: desiredSampleIndex
 
 	codec := tmpCodec.
 	stream position: tmpStream position.
-	(tmpStream isKindOf: FileStream) ifTrue: [tmpStream close].

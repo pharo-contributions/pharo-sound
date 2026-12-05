@@ -47,10 +47,16 @@ PortMidiLibrary >> portMidiInitialize
 
 ##### 3. Load the Sound and SoundMorphicUserInterface packages
 - In the iceberg window, right click on the Sound package and select load
-- Go to your pharo-sound folder in your image folder
-- Go into the utils folder and drag the file Slider.st and drop it in your Pharo image
-- In your Pharo image window, click on "install into the image" on the new little window that appeared
-- Right click on the SoundMorphicUserInterface package and select load
+- Right click on the SoundMorphicUserInterface package and select load (it needs Sound and PortMidiDemo to be loaded first)
+
+Or load everything through the baseline, from a Playground:
+```smalltalk
+Metacello new
+	baseline: 'PharoSound';
+	repository: 'github://pharo-contributions/pharo-sound:main';
+	load.
+```
+The baseline groups are `Core` (Sound), `MIDI` (PortMidiDemo) and `UI` (SoundMorphicUserInterface).
 
 #### Repository packages
 
@@ -82,7 +88,4 @@ To use this piano keyboard morph, you can execute the following code in a Pharo 
 MIDIPianoKeyboardMorph new openInWindow
 ```
 
-##### utils
-
-This folder contains files that are apart from the project and useful/necessary.
-For now, it contains the Slider class file that is important to be able to load the Sound package in Pharo.
+The packages load in Pharo 14. Squeak's `SoundSystem` and `SimpleSliderMorph` no longer exist in Pharo, so `BaseSoundSystem` now stands on its own and SoundMorphicUserInterface brings `SoundSliderMorph`. The Morphic `WaveEditor` has been removed (to be redone with Bloc). Squeak's MIDI and score classes (`ScorePlayer`, `SimpleMIDIPort`, `MIDISynth`, `MIDIFileReader`, `NoteEvent`, `PianoRollNoteMorph`) were never part of these packages, so the morphs that need them (ScorePlayerMorph, PianoRollScoreMorph, MidiInputMorph, KeyboardMorphForInput) still do not work.

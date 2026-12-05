@@ -1,24 +1,27 @@
 examples
 testFMInteractively
-	"Experiment with different settings of the FM modulation and multiplier settings interactively by moving the mouse. The top-left corner of the screen is 0 for both parameters. Stop when the mouse is pressed."
+	"Experiment with different settings of the FM modulation and multiplier settings interactively by moving the mouse. The top-left corner of the world is 0 for both parameters. Stop when the mouse is pressed."
 	"AbstractSound testFMInteractively"
 
-	| s mousePt lastVal status mod ratio |
-	SoundPlayer startPlayerProcessBufferSize: 1100 rate: 11025 stereo: false.
+	| s world hand mousePt lastVal mod ratio statusMorph |
 	s := FMSound pitch: 440.0 duration: 200.0 loudness: 0.2.
+	world := self currentWorld.
+	hand := world activeHand.
+	statusMorph := StringMorph contents: ''.
+	statusMorph position: 10 @ 10.
+	world addMorph: statusMorph.
 
 	SoundPlayer playSound: s.
 	lastVal := nil.
-	[Sensor anyButtonPressed] whileFalse: [
-		mousePt := Sensor cursorPoint.
-		mousePt ~= lastVal ifTrue: [
-			mod := mousePt x asFloat / 20.0.
-			ratio := mousePt y asFloat / 20.0.
-			s modulation: mod ratio: ratio.
-			lastVal := mousePt.
-			status :=
-'mod: ', mod printString, '
-ratio: ', ratio printString.
-			status displayOn: Display at: 10@10]].
-
-	SoundPlayer shutDown.
+	[
+		[ world doOneCycleNow. hand anyButtonPressed ] whileFalse: [
+			mousePt := hand position.
+			mousePt ~= lastVal ifTrue: [
+				mod := mousePt x asFloat / 20.0.
+				ratio := mousePt y asFloat / 20.0.
+				s modulation: mod ratio: ratio.
+				lastVal := mousePt.
+				statusMorph contents: 'mod: ', mod printString, '  ratio: ', ratio printString ] ] ]
+		ensure: [
+			statusMorph delete.
+			SoundPlayer stopPlayingAll ]

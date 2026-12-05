@@ -2,7 +2,7 @@ layout
 scrollControl
 
 	| r |
-	scrollSlider := SimpleSliderMorph new
+	scrollSlider := SoundSliderMorph new
 		color: color;
 		sliderColor: Color gray;
 		extent: 360@2;

@@ -24,8 +24,7 @@ storeSunAudioOn: aBinaryStream compressionType: compressionName
 	audioWriter writeHeaderSamplingRate: outSamplingRate format: fmt.
 
 	"convert and write sound data"
-	'Storing audio...' displayProgressAt: Sensor cursorPoint
-		from: 0 to: totalSamples during: [:bar | | outBuf counts inBuf samplesRemaining byteCount |
+	'Storing audio...' displayProgressFrom: 0 to: totalSamples during: [:bar | | outBuf counts inBuf samplesRemaining byteCount |
 			samplesRemaining := totalSamples.
 			[samplesRemaining > 0] whileTrue: [
 				bar value: totalSamples - samplesRemaining.

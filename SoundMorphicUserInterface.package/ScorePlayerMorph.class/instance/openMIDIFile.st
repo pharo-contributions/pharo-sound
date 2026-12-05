@@ -7,8 +7,7 @@ openMIDIFile
 					withCaption: 'Choose a MIDI file to open' translated.
 	(fileName isNil or: [ fileName == #none ])
 		ifTrue: [^ self inform: 'No .mid/.midi files found in the Pharo directory' translated].
-	f := FileStream readOnlyFileNamed: fileName.
-	score := (MIDIFileReader new readMIDIFrom: f binary) asScore.
-	f close.
+	f := ReadStream on: fileName asFileReference binaryReadStream upToEnd.
+	score := (MIDIFileReader new readMIDIFrom: f) asScore.
 	player := ScorePlayer onScore: score.
 	self onScorePlayer: player title: fileName

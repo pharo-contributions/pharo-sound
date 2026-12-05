@@ -10,4 +10,4 @@ fromWaveFileNamed: fileName
 				snd play.
 				SoundPlayer waitUntilDonePlaying: snd]]."
 
-	^self fromWaveStream: (FileStream oldFileNamed: fileName)
+	^self fromWaveStream: (ReadStream on: fileName asFileReference binaryReadStream upToEnd)

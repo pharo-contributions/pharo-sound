@@ -1,5 +1,6 @@
 other
 ensureOpen
-	"Ensure that my stream is open."
+	"Ensure that my stream is still open."
 
-	stream closed ifTrue: [stream reopen; binary].
+	((stream respondsTo: #closed) and: [ stream closed ])
+		ifTrue: [ self error: 'the audio stream has already been closed' ]

@@ -2,7 +2,7 @@ layout
 panAndVolControlsFor: channelIndex
 
 	| volSlider panSlider c r middleLine |
-	volSlider := SimpleSliderMorph new
+	volSlider := SoundSliderMorph new
 		color: color;
 		extent: 101@2;
 		target: midiSynth;
@@ -11,7 +11,7 @@ panAndVolControlsFor: channelIndex
 		minVal: 0.0;
 		maxVal: 1.0;
 		adjustToValue: (midiSynth volumeForChannel: channelIndex).
-	panSlider := SimpleSliderMorph new
+	panSlider := SoundSliderMorph new
 		color: color;
 		extent: 101@2;
 		target: midiSynth;

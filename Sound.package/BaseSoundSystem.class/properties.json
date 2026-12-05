@@ -1,10 +1,13 @@
 {
 	"commentStamp" : "",
-	"super" : "SoundSystem",
+	"super" : "Object",
 	"category" : "Sound-Core",
 	"classinstvars" : [ ],
 	"pools" : [ ],
-	"classvars" : [ ],
+	"classvars" : [
+		"Current",
+		"SoundEnabled"
+	],
 	"instvars" : [ ],
 	"name" : "BaseSoundSystem",
 	"type" : "normal"

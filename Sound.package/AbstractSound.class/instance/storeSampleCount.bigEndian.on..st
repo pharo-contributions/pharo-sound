@@ -18,9 +18,5 @@ remaining := samplesToStore.
 						ifTrue: [stereoBuffer]
 						ifFalse: [stereoBuffer extractLeftChannel].
 				reverseBytes ifTrue: [out reverseEndianness].
-				(aBinaryStream isKindOf: StandardFileStream)
-					ifTrue: [  "optimization for files: write sound buffer directly to file"
-						aBinaryStream next: (out size // 2) putAll: out startingAt: 1]  "size in words"
-					ifFalse: [  "for non-file streams:"
-						1 to: out monoSampleCount do: [:i | aBinaryStream int16: (out at: i)]].
+				1 to: out monoSampleCount do: [:i | aBinaryStream int16: (out at: i)].
 				remaining := remaining - bufSize.].

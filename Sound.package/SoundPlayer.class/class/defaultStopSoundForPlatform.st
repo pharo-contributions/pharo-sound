@@ -1,4 +1,4 @@
 settings
 defaultStopSoundForPlatform
 
-	^(Smalltalk os platformName = 'Mac OS') not
+	^ OSPlatform current isMacOS not

@@ -9,9 +9,5 @@ storeSampleCount: samplesToStore bigEndian: bigEndianFlag on: aBinaryStream
 	"optimization: if sampling rates match, just store my buffer"
 	reverseBytes := bigEndianFlag ~= SmalltalkImage current  isBigEndian.
 	reverseBytes ifTrue: [samples reverseEndianness].
-	(aBinaryStream isKindOf: StandardFileStream)
-		ifTrue: [  "optimization for files: write sound buffer directly to file"
-			aBinaryStream next: (samples size // 2) putAll: samples startingAt: 1]  "size in words"
-		ifFalse: [  "for non-file streams:"
-			1 to: samples monoSampleCount do: [:i | aBinaryStream int16: (samples at: i)]].
+	1 to: samples monoSampleCount do: [:i | aBinaryStream int16: (samples at: i)].
 	reverseBytes ifTrue: [samples reverseEndianness].  "restore to original endianness"

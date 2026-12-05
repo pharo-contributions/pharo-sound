@@ -4,4 +4,4 @@ playSoundNamedOrBeep: soundName
 	instead of beeping."
 
 	self soundEnabled ifTrue: [
-		^self playSoundNamed: soundName]
+		^ self playSoundNamed: soundName ]

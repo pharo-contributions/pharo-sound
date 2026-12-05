@@ -2,7 +2,7 @@ testing
 masterVolumeFindSettingsOn: aBuilder
 	<systemsettings>
 	(aBuilder range: #masterVolume)
-		target: #SDL2SoundSink;
+		target: self;
 		label: 'Master Volume' translated;
 		description: 'Set the master volume between 0 and 100 percent' translated;
 		parent: #soundEnabled;

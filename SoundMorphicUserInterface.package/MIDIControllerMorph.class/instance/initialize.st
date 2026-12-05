@@ -12,7 +12,7 @@ initialize
 	channel := 0.
 	controller := 7.
 	"channel volume"
-	slider := SimpleSliderMorph new target: self;
+	slider := SoundSliderMorph new target: self;
 				 actionSelector: #newSliderValue:;
 				 minVal: 0;
 				 maxVal: 127;

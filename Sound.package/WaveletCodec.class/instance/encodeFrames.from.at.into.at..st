@@ -78,9 +78,9 @@ encodeFrames: frameCount from: srcSoundBuffer at: srcIndex into: dstByteArray at
 
 "This displays a temporary indication of compression achieved"
 sm := TextMorph new contents: (((frameBase - srcIndex) *2.0 / (outStream position+1 - dstIndex) truncateTo: 0.1) printString , ' : 1') asText allBold.
-sm position: Sensor cursorPoint + (-20@30).
-ActiveWorld addMorph: sm.
-World doOneCycleNow.
+sm position: self currentHand position + (-20@30).
+self currentWorld addMorph: sm.
+self currentWorld doOneCycleNow.
 sm delete.
 
 	outStream position > dstByteArray size ifTrue:
