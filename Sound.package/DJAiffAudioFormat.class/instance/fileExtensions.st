@@ -1,0 +1,4 @@
+accessing
+fileExtensions
+
+	^#('.aif' '.aiff')
