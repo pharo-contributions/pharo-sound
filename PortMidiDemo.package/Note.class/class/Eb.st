@@ -1,3 +1,0 @@
-accessing
-Eb
-	^ NoteEFlat new

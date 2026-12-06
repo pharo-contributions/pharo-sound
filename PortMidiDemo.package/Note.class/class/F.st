@@ -1,3 +1,0 @@
-accessing
-F
-	^ NoteF new

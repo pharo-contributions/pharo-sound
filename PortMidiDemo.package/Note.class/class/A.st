@@ -1,3 +1,0 @@
-accessing
-A
-	^ NoteA new

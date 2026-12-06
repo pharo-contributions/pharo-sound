@@ -1,3 +1,0 @@
-accessing
-Ab
-	^ NoteAFlat new

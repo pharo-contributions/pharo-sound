@@ -7,11 +7,9 @@
 	"classvars" : [ ],
 	"instvars" : [
 		"bufferArray",
-		"process",
 		"receiverBlock",
 		"bufferArraySize",
-		"sysexBuffer",
-		"sysexReceiverBlock"
+		"sysexBuffer"
 	],
 	"name" : "PortMidiInputPort",
 	"type" : "normal"
