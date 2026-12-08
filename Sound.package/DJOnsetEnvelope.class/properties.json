@@ -1,0 +1,15 @@
+{
+	"commentStamp" : "",
+	"super" : "Object",
+	"category" : "Sound-Analysis",
+	"classinstvars" : [ ],
+	"pools" : [ ],
+	"classvars" : [ ],
+	"instvars" : [
+		"hopSize",
+		"frames",
+		"frameRate"
+	],
+	"name" : "DJOnsetEnvelope",
+	"type" : "normal"
+}

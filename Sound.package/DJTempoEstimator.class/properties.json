@@ -1,0 +1,18 @@
+{
+	"commentStamp" : "<historical>",
+	"super" : "Object",
+	"category" : "Sound-Analysis",
+	"classinstvars" : [ ],
+	"pools" : [ ],
+	"classvars" : [ ],
+	"instvars" : [
+		"minBpm",
+		"maxBpm",
+		"bpm",
+		"phase",
+		"frames",
+		"frameRate"
+	],
+	"name" : "DJTempoEstimator",
+	"type" : "normal"
+}

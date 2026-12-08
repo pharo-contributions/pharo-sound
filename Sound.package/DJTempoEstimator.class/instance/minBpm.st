@@ -1,0 +1,3 @@
+accessing
+minBpm
+^ minBpm 

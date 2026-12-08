@@ -1,0 +1,4 @@
+testing
+hasResult
+
+	^ bpm notNil
