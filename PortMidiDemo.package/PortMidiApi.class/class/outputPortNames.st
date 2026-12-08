@@ -1,4 +1,4 @@
-private
+api
 outputPortNames
 
-	^self interface outputPortNames
+	^ (MIDIOutput devices collect: [ :each | each name ]) asArray

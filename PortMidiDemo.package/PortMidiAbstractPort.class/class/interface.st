@@ -1,4 +1,0 @@
-private
-interface
-
-	^PortMidiLibrary uniqueInstance

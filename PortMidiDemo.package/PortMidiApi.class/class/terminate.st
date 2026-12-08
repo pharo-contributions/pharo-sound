@@ -1,6 +1,4 @@
-private
+api
 terminate
 
-	PortMidiInPoller soleInstance stopPolling.
-	PortMidiInPoller resetSoleInstance.
-	self interface portMidiTerminate
+	PortMidiSession current stop

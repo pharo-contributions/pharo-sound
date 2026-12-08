@@ -1,4 +1,4 @@
-private
+api
 inputPortNames
 
-	^self interface inputPortNames
+	^ (MIDIInput devices collect: [ :each | each name ]) asArray

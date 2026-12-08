@@ -1,5 +1,4 @@
 private
 ensureOpen
 
-	handle ifNotNil: [ ^ self ].
-	self open
+	self isOpen ifFalse: [ self open ]

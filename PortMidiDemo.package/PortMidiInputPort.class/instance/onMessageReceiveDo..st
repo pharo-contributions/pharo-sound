@@ -1,5 +1,6 @@
 api
 onMessageReceiveDo: aBlock
+	"Deprecated: use MIDIInput>>whenMessageDo:. aBlock receives the message bytes"
 
-	receiverBlock := aBlock.
-	self ensureOpenAndPolling
+	self ensureOpen.
+	port whenMessageDo: [ :message | aBlock value: message bytes ]

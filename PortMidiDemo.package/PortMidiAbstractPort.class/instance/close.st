@@ -1,5 +1,5 @@
 api
 close
 
-	self interface portMidiCloseIOStream: handle value.
-	handle := nil
+	port ifNotNil: [ :p | p close ].
+	port := nil
