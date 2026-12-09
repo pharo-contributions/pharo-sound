@@ -142,7 +142,7 @@ and `FWT` (fast wavelet transform) classes.
 - [Phausto](https://github.com/lucretiomsp/phausto): sound synthesis and DSP
   in Pharo through Faust
 - [PhucK](https://github.com/lucretiomsp/Phuck): ChucK in Pharo
-- **CoypuIDE**: Bloc-based tools for live coding music in Pharo
+- [CoypuIDE](https://github.com/pharo-graphics/CoypuIDE): Bloc-based tools for live coding music in Pharo
 
 ## History
 
