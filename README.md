@@ -1,91 +1,161 @@
 # pharo-sound
-## Music implementations on Pharo
 
-### MIDI connections implementation
+**MIDI, audio file reading and tempo detection for Pharo.**
 
-To implement MIDI connections in Pharo, we used an external library written in C langage to help us.  
-We use the Pharo package ***uFFI*** to be able to call functions of the external library.  
-We use ***Pharo 10*** to develop our code.
+pharo-sound is a small Pharo library for working with music and audio data. It
+gives you:
 
-#### PortMidi C external library
+- **MIDI**: a modern API for MIDI input and output, built on
+  [PortMidi](https://github.com/PortMidi/portmidi)
+- **Audio file readers**: WAV and AIFF headers, metadata and samples
+- **Tempo detection**: estimates the BPM and the beat phase of a track
 
-- GitHub repository : https://github.com/PortMidi/portmidi
+It targets **Pharo 14**. To synthesise and process sound, use the libraries
+listed under [Related projects](#related-projects). For graphical tools, see
+CoypuIDE (built with Bloc).
 
-This library contains methods that are useful to send and receive MIDI messages. We mainly use methods that open streams ( to send or receive MIDI messages ) and methods to create and send MIDI messages. A ***documentation*** about this library is available on the repository.
+## Installation
 
-#### uFFI and PortMidi in Pharo
-
-- Link to a uFFI documentation : http://books.pharo.org/booklet-uffi/pdf/2020-02-12-uFFI-V1.0.1
-
-To implement the PortMidi external library in Pharo, we use the package uFFI. This package is used to be able to call methods that are external to Pharo interface and langage.
-
-Unified FFI package has a class that is called ***FFILibrary*** and that we use to create a new Pharo object that represents the external library in Pharo. Thanks to this inheritance, this object has an access to FFI methods like ***ffiCall:*** that can call methods that are external to Pharo.  
-For example, if we want to use the method Pm_Initialize() of the PortMidi C library, we use the following code :
-```smalltalk
-PortMidiLibrary >> portMidiInitialize
-	"Calls the PortMidi C library method that initialize the library."
-	^ self ffiCall: #( int Pm_Initialize() )
-```
-
-#### Steps to install pharo-sound
-
-##### 1. Clone the repository
-- In your Pharo image, open the iceberg window ( Ctrl/Cmd + O + I )
-- Click on the add button ( top right of the window )
-- Click on "Clone From github.com"
-- In the "Owner name field" tap : pharo-contributions
-- In the "Project name field" tap : pharo-sound
-- For the Protocol, choose HTTP
-- Click on OK
-
-##### 2. Load the PortMidiDemo package ( find the .dylib file of the PortMidi library )
-- In your computer's system explorer, go to your Pharo image folder
-- Go to *pharo-local/iceberg/pharo-contributions/pharo-sound/portmidiBuild/* folder
-- Copy the file named libportmidi.2.0.3.dylib and paste it in your image folder
-- In your Pharo image, double click on the pharo-sound package on the iceberg window
-- Right click on the PortMidiDemo package and select load
-
-##### 3. Load the Sound and SoundMorphicUserInterface packages
-- In the iceberg window, right click on the Sound package and select load
-- Right click on the SoundMorphicUserInterface package and select load (it needs Sound and PortMidiDemo to be loaded first)
-
-Or load everything through the baseline, from a Playground:
 ```smalltalk
 Metacello new
 	baseline: 'PharoSound';
-	repository: 'github://pharo-contributions/pharo-sound:main';
+	repository: 'github://lucretiomsp/pharo-sound:main';
 	load.
 ```
-The baseline groups are `Core` (Sound), `MIDI` (PortMidiDemo) and `UI` (SoundMorphicUserInterface).
 
-#### Repository packages
+To load only one part, use a group: `load: #( 'Core' )` for audio files and
+tempo, or `load: #( 'MIDI' )`.
 
-##### portmidi
+For MIDI you also need the PortMidi C library on your system:
 
-This folder is the PortMidi C library repository. We added one example in this repository so that it is easier to use.
+- **macOS:** `brew install portmidi`
+- **Linux:** `apt install libportmidi-dev`
+- **Windows:** put `portmidi.dll` where the VM can find it
 
-##### portmidiBuild
+## MIDI
 
-This folder contains the build of the PortMidi C library. It contains a reference file to the library that is important to be able to load the PortMidiDemo package in Pharo.
+The design is inspired by the MIDI classes in [JUCE](https://juce.com). It is
+split into two packages:
 
-##### PortMidiDemo
+- **`MIDI-Core`**: does not depend on any platform. Every MIDI message is its
+  own class (`MIDINoteOn`, `MIDIControlChange`, `MIDIPitchBend`, `MIDISysEx`,
+  `MIDIClock`, …). `MIDIStreamParser` turns raw bytes into these messages, and
+  `MIDIMessageHandler` and `MIDIMessageVisitor` let you react to each kind of
+  message.
+- **`MIDI-PortMidi`**: the uFFI backend. It provides devices, input and output
+  ports, virtual ports, scheduled sending, input filters and errors you can
+  catch.
 
-This package contains the source code we wrote for MIDI implementation in Pharo. There are several tags in this package :
-- PortMidi : Classes that represent external classes or structures of the PortMidi external C library
-- Source : Classes that implement MIDI stuff using the PortMidi classes
-- Tests : Every tests for the previous tags classes
-
-##### Sound and SoundMorphicUserInterface
-
-- Link to Sound GitHub repository : https://github.com/pharo-contributions/Sound
-
-These two packages are old packages that come from Squeak which is an old version of Pharo.
-For the moment, we only use the MIDIPianoKeyboardMorph class from the package SoundMorphicUserInterface. This morph is a piano keyboard that is able to play MIDI messages or sound.
-We overrode the methods *turnOnNote* and *turnOffNote* of its class so that we can use them with our work.
-
-To use this piano keyboard morph, you can execute the following code in a Pharo playground :
 ```smalltalk
-MIDIPianoKeyboardMorph new openInWindow
+"List the devices"
+MIDIDeviceInfo all.
+
+"Send a note"
+out := MIDIOutput named: 'IAC Driver Bus 1'.
+out send: (MIDINoteOn key: 60 velocity: 100 channel: 1).
+out send: (MIDINoteOff key: 60 channel: 1).
+
+"Create a virtual port that other apps can connect to (macOS, Linux)"
+synth := MIDIOutput createVirtual: 'Pharo'.
+
+"Receive messages"
+in := MIDIInput default.
+in whenMessageDo: (MIDIMessageHandler new
+	on: MIDINoteOn do: [ :note | note noteName traceCr ];
+	on: MIDIControlChange do: [ :cc | cc value traceCr ];
+	yourself).
 ```
 
-The packages load in Pharo 14. Squeak's `SoundSystem` and `SimpleSliderMorph` no longer exist in Pharo, so `BaseSoundSystem` now stands on its own and SoundMorphicUserInterface brings `SoundSliderMorph`. The Morphic `WaveEditor` has been removed (to be redone with Bloc). Squeak's MIDI and score classes (`ScorePlayer`, `SimpleMIDIPort`, `MIDISynth`, `MIDIFileReader`, `NoteEvent`, `PianoRollNoteMorph`) were never part of these packages, so the morphs that need them (ScorePlayerMorph, PianoRollScoreMorph, MidiInputMorph, KeyboardMorphForInput) still do not work.
+More documentation: [PortMidiApi.md](PortMidiApi.md), [doc/MIDI.md](doc/MIDI.md),
+[doc/MIDI-Guide.md](doc/MIDI-Guide.md),
+[doc/Tutorial-HandlingMidiEvents.md](doc/Tutorial-HandlingMidiEvents.md).
+
+## Audio file readers
+
+`DJAudioFormat` gives every audio file format the same interface. This follows
+JUCE's `AudioFormat`. The available formats are:
+
+- `DJWavAudioFormat`: WAV (RIFF), including `LIST/INFO` metadata
+- `DJAiffAudioFormat`: AIFF, including `NAME`, `AUTH` and `ANNO` metadata
+
+Reading a header gives you a `DJAudioFileInfo`. It holds the sample rate, the
+number of channels, the bit depth, the length, the duration, and metadata
+(title, artist…).
+
+```smalltalk
+file := '/path/to/track.wav' asFileReference.
+
+"Detect the format from the file extension and read the header"
+info := DJAudioFormat new readInfoFromFile: file.
+info sampleRate. info numChannels. info bitsPerSample.
+info durationInSeconds. info title. info artist.
+
+"Read the samples, mixed down to mono, as a Float32Array in -1.0 .. 1.0"
+format := DJAudioFormat new formats detect: [ :each | each canHandleFile: file ].
+samples := format readSamplesFrom: file info: info.
+```
+
+## Tempo detection
+
+Tempo detection runs offline, in two steps:
+
+1. `DJOnsetEnvelope` turns the mono samples into an onset strength envelope.
+   The envelope is high wherever the energy rises.
+2. `DJTempoEstimator` autocorrelates that envelope to find the tempo. A prior
+   centred on 120 BPM helps it pick the right tempo when half or double the
+   tempo would also match. It then refines the period over many beats, which
+   makes the BPM very precise.
+
+```smalltalk
+"From a file"
+estimator := DJTempoEstimator onFile: '/path/to/track.aiff'.
+estimator bpm.
+estimator phaseInSeconds.    "time of the first beat"
+
+"From samples you already have"
+envelope := DJOnsetEnvelope on: samples rate: 44100.
+(DJTempoEstimator on: envelope) bpm.
+
+"Limit the search range"
+(DJTempoEstimator new minBpm: 70; maxBpm: 180; computeFrom: envelope; yourself) bpm.
+```
+
+Neither class depends on a UI, so they can be tested without a window: see
+`Sound-Tests`, which uses synthetic signals.
+
+FFT-based spectral analysis is planned. The package also contains the `FFT`
+and `FWT` (fast wavelet transform) classes.
+
+## Packages
+
+| Package | Contents |
+|---|---|
+| `MIDI-Core` | MIDI messages, stream parser, handlers and visitors |
+| `MIDI-PortMidi` | PortMidi backend: devices, ports, session |
+| `MIDI-Tests` | MIDI tests, including a loopback test |
+| `Sound` | Audio file formats, onset envelope, tempo estimator, FFT/FWT |
+| `Sound-Tests` | Onset and tempo tests |
+| `PortMidiDemo` | Earlier uFFI MIDI work |
+
+## Related projects
+
+- [Phausto](https://github.com/lucretiomsp/phausto): sound synthesis and DSP
+  in Pharo through Faust
+- [PhucK](https://github.com/lucretiomsp/Phuck): ChucK in Pharo
+- **CoypuIDE**: Bloc-based tools for live coding music in Pharo
+
+## History
+
+pharo-sound started as a port of Squeak's sound system (about 1998–2003). In
+2026 it was modernised:
+
+- the old synthesis classes and the Morphic user interface were removed
+- the MIDI API was rewritten
+- WAV support and tempo detection were added
+
+See [doc/2026-Modernisation.md](doc/2026-Modernisation.md) and
+[SOUND-COMPARISON.md](SOUND-COMPARISON.md).
+
+## License
+
+MIT
