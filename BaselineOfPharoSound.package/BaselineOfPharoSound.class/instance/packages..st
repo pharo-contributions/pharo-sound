@@ -8,5 +8,4 @@ packages: spec
 	spec package: 'MIDI-Tests' with: [ spec requires: #( 'MIDI-PortMidi' ) ].
 	spec package: 'MIDI-Tutorial' with: [ spec requires: #( 'MIDI-PortMidi' ) ].
 	spec package: 'MIDI-Tutorial-Tests' with: [ spec requires: #( 'MIDI-Tutorial' ) ].
-	spec package: 'PortMidiDemo' with: [ spec requires: #( 'MIDI-PortMidi' ) ].
-	spec package: 'SoundMorphicUserInterface' with: [ spec requires: #( 'Sound' 'PortMidiDemo' ) ]
+	spec package: 'PortMidiDemo' with: [ spec requires: #( 'MIDI-PortMidi' ) ]

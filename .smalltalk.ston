@@ -1,0 +1,14 @@
+SmalltalkCISpec {
+  #loading : [
+    SCIMetacelloLoadSpec {
+      #baseline : 'PharoSound',
+      #directory : '',
+      #load : [ 'default' ],
+      #onWarningLog : true,
+      #platforms : [ #pharo ]
+    }
+  ],
+  #testing : {
+    #packages : [ 'Sound-Tests', 'MIDI-Tests', 'MIDI-Tutorial-Tests' ]
+  }
+}

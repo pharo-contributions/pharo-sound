@@ -1,0 +1,14 @@
+{
+	"commentStamp" : "",
+	"super" : "TestCase",
+	"category" : "Sound-Tests-Analysis",
+	"classinstvars" : [ ],
+	"pools" : [ ],
+	"classvars" : [ ],
+	"instvars" : [
+		"testFile",
+		"info"
+	],
+	"name" : "DJOnsetEnvelopeTest",
+	"type" : "normal"
+}
