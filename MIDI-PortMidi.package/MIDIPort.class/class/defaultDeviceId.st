@@ -1,0 +1,4 @@
+accessing
+defaultDeviceId
+
+	^ self subclassResponsibility

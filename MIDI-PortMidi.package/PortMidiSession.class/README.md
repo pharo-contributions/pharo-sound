@@ -1,0 +1,2 @@
+I own the PortMidi library lifecycle: Pm_Initialize/Pt_Start on first use, and the open ports.
+Registered with SessionManager: on quit I close every port and terminate PortMidi; on restart I invalidate stale handles instead of letting them crash the VM.

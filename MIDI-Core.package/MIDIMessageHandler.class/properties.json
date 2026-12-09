@@ -1,0 +1,13 @@
+{
+	"commentStamp" : "",
+	"super" : "MIDIMessageVisitor",
+	"category" : "MIDI-Core-Visiting",
+	"classinstvars" : [ ],
+	"pools" : [ ],
+	"classvars" : [ ],
+	"instvars" : [
+		"handlers"
+	],
+	"name" : "MIDIMessageHandler",
+	"type" : "normal"
+}

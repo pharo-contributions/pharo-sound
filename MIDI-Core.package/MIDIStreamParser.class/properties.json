@@ -1,0 +1,21 @@
+{
+	"commentStamp" : "",
+	"super" : "Object",
+	"category" : "MIDI-Core-Parsing",
+	"classinstvars" : [ ],
+	"pools" : [ ],
+	"classvars" : [
+		"Actions"
+	],
+	"instvars" : [
+		"state",
+		"runningStatus",
+		"buffer",
+		"expected",
+		"timestamp",
+		"startTime",
+		"action"
+	],
+	"name" : "MIDIStreamParser",
+	"type" : "normal"
+}

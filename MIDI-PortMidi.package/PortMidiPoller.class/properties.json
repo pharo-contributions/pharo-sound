@@ -1,0 +1,21 @@
+{
+	"commentStamp" : "<historical>",
+	"super" : "Object",
+	"category" : "MIDI-PortMidi-Core",
+	"classinstvars" : [
+		"current"
+	],
+	"pools" : [ ],
+	"classvars" : [ ],
+	"instvars" : [
+		"inputs",
+		"mutex",
+		"queue",
+		"pollProcess",
+		"deliveryProcess",
+		"interval",
+		"lastFailure"
+	],
+	"name" : "PortMidiPoller",
+	"type" : "normal"
+}

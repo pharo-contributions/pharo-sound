@@ -1,0 +1,15 @@
+{
+	"commentStamp" : "",
+	"super" : "TestCase",
+	"category" : "MIDI-Tests-Devices",
+	"classinstvars" : [ ],
+	"pools" : [ ],
+	"classvars" : [ ],
+	"instvars" : [
+		"input",
+		"output",
+		"received"
+	],
+	"name" : "MIDILoopbackTest",
+	"type" : "normal"
+}

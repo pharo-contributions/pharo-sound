@@ -1,0 +1,1 @@
+A negative PmError returned by PortMidi. All PortMidi results go through #check:, the single place where errors are detected.

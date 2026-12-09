@@ -1,0 +1,1 @@
+Unit tests for MIDIMonitor and MIDIMonitorEntry (no MIDI hardware needed).

@@ -1,0 +1,4 @@
+printing
+kind
+
+	^ self subclassResponsibility

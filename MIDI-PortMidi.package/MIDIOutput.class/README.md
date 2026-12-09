@@ -1,0 +1,2 @@
+I send MIDIMessages. A message writes itself on me (#writeOn:at:), choosing #writeShort:at: or #writeSysEx:at:.
+With a latency > 0 (ms), #send:at: schedules on the PortTime clock (#now); with latency 0 PortMidi sends at once and ignores timestamps.

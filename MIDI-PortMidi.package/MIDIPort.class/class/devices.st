@@ -1,0 +1,4 @@
+accessing
+devices
+
+	^ self subclassResponsibility

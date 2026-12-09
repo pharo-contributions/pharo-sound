@@ -1,0 +1,11 @@
+{
+	"commentStamp" : "",
+	"super" : "MIDIRealtime",
+	"category" : "MIDI-Core-Messages",
+	"classinstvars" : [ ],
+	"pools" : [ ],
+	"classvars" : [ ],
+	"instvars" : [ ],
+	"name" : "MIDIStart",
+	"type" : "normal"
+}

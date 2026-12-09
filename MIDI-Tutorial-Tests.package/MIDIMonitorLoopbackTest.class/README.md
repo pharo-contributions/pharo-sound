@@ -1,0 +1,1 @@
+End-to-end: MIDI sent to a loopback port arrives in a MIDIMonitor listening to the same port. Needs the IAC Driver bus (macOS, enable it in Audio MIDI Setup) or loopMIDI (Windows); skipped otherwise.

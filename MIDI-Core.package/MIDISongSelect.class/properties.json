@@ -1,0 +1,11 @@
+{
+	"commentStamp" : "",
+	"super" : "MIDISystemCommon",
+	"category" : "MIDI-Core-Messages",
+	"classinstvars" : [ ],
+	"pools" : [ ],
+	"classvars" : [ ],
+	"instvars" : [ ],
+	"name" : "MIDISongSelect",
+	"type" : "normal"
+}

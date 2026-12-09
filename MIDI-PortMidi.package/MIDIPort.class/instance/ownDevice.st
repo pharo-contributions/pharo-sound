@@ -1,0 +1,4 @@
+initialization
+ownDevice
+
+	ownsDevice := true

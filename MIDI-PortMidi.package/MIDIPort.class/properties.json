@@ -1,0 +1,16 @@
+{
+	"commentStamp" : "<historical>",
+	"super" : "Object",
+	"category" : "MIDI-PortMidi-Devices",
+	"classinstvars" : [ ],
+	"pools" : [ ],
+	"classvars" : [ ],
+	"instvars" : [
+		"device",
+		"stream",
+		"session",
+		"ownsDevice"
+	],
+	"name" : "MIDIPort",
+	"type" : "normal"
+}

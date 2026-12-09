@@ -1,0 +1,4 @@
+testing
+isOpen
+
+	^ stream notNil

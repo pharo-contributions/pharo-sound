@@ -1,0 +1,17 @@
+{
+	"commentStamp" : "<historical>",
+	"super" : "Object",
+	"category" : "MIDI-PortMidi-Devices",
+	"classinstvars" : [ ],
+	"pools" : [ ],
+	"classvars" : [ ],
+	"instvars" : [
+		"id",
+		"name",
+		"interface",
+		"direction",
+		"isVirtual"
+	],
+	"name" : "MIDIDeviceInfo",
+	"type" : "normal"
+}

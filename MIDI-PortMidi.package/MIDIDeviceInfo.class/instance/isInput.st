@@ -1,0 +1,4 @@
+testing
+isInput
+
+	^ direction = #input

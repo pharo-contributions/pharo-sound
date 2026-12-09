@@ -1,0 +1,11 @@
+{
+	"commentStamp" : "",
+	"super" : "MIDIMessage",
+	"category" : "MIDI-Core-Messages",
+	"classinstvars" : [ ],
+	"pools" : [ ],
+	"classvars" : [ ],
+	"instvars" : [ ],
+	"name" : "MIDIChannelMessage",
+	"type" : "normal"
+}

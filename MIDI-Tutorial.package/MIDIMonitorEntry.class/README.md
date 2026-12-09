@@ -1,0 +1,1 @@
+One line in the MIDI monitor: a MIDIMessage plus the name of the place it came from, an input port or 'On-Screen Keyboard'. (In JUCE the tutorial passes the message and its source as two arguments to postMessageToList(); here they become one object.)

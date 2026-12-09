@@ -1,0 +1,19 @@
+{
+	"commentStamp" : "<historical>",
+	"super" : "Object",
+	"category" : "MIDI-Tutorial-Model",
+	"classinstvars" : [ ],
+	"pools" : [ ],
+	"classvars" : [ ],
+	"instvars" : [
+		"input",
+		"inputHandler",
+		"keyboardState",
+		"entries",
+		"announcer",
+		"startTime",
+		"deliversInUIProcess"
+	],
+	"name" : "MIDIMonitor",
+	"type" : "normal"
+}

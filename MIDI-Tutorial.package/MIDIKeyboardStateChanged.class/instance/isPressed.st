@@ -1,0 +1,4 @@
+testing
+isPressed
+
+	^ self subclassResponsibility

@@ -1,0 +1,11 @@
+{
+	"commentStamp" : "",
+	"super" : "MIDINoteMessage",
+	"category" : "MIDI-Core-Messages",
+	"classinstvars" : [ ],
+	"pools" : [ ],
+	"classvars" : [ ],
+	"instvars" : [ ],
+	"name" : "MIDINoteOff",
+	"type" : "normal"
+}

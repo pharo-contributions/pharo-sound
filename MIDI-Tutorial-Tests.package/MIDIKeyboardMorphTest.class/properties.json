@@ -1,0 +1,14 @@
+{
+	"commentStamp" : "<historical>",
+	"super" : "TestCase",
+	"category" : "MIDI-Tutorial-Tests",
+	"classinstvars" : [ ],
+	"pools" : [ ],
+	"classvars" : [ ],
+	"instvars" : [
+		"morph",
+		"monitor"
+	],
+	"name" : "MIDIKeyboardMorphTest",
+	"type" : "normal"
+}

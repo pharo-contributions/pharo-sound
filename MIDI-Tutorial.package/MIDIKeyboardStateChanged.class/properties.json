@@ -1,0 +1,15 @@
+{
+	"commentStamp" : "<historical>",
+	"super" : "Announcement",
+	"category" : "MIDI-Tutorial-Model",
+	"classinstvars" : [ ],
+	"pools" : [ ],
+	"classvars" : [ ],
+	"instvars" : [
+		"key",
+		"channel",
+		"velocity"
+	],
+	"name" : "MIDIKeyboardStateChanged",
+	"type" : "normal"
+}
