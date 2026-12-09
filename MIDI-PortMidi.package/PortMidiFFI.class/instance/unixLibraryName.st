@@ -1,4 +1,4 @@
 accessing - platform
 unixLibraryName
 
-	^ 'libportmidi.so'
+	^ self findLibrary: 'libportmidi.so' in: FFIUnix64LibraryFinder

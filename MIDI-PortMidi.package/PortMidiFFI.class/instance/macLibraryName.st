@@ -1,4 +1,4 @@
 accessing - platform
 macLibraryName
 
-	^ 'libportmidi.2.0.3.dylib'
+	^ self findLibrary: 'libportmidi.2.0.3.dylib' in: FFIMacLibraryFinder

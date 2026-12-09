@@ -1,0 +1,2 @@
+I am PortMidi's PmDeviceInfo struct, as answered by Pm_GetDeviceInfo (see PortMidiFFI>>#deviceInfo:).
+MIDIDeviceInfo class>>#id:info: turns me into a MIDIDeviceInfo; nothing else should hold on to me, since PortMidi owns my memory.

@@ -1,10 +1,10 @@
 instance creation
-id: anId info: aPmDeviceInfo
+id: anId info: aDeviceInfoStruct
 
-	aPmDeviceInfo isNull ifTrue: [ PortMidiError new signalCode: -9999 ].
+	aDeviceInfoStruct isNull ifTrue: [ PortMidiError new signalCode: -9999 ].
 	^ self new
 		  setId: anId
-		  name: aPmDeviceInfo nameString
-		  interface: aPmDeviceInfo interfaceString
-		  direction: aPmDeviceInfo direction
-		  virtual: aPmDeviceInfo is_virtual = 1
+		  name: aDeviceInfoStruct nameString
+		  interface: aDeviceInfoStruct interfaceString
+		  direction: aDeviceInfoStruct direction
+		  virtual: aDeviceInfoStruct is_virtual = 1

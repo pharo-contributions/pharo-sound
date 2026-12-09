@@ -1,4 +1,4 @@
 accessing - platform
 win32LibraryName
 
-	^ 'portmidi.dll'
+	^ self findLibrary: 'portmidi.dll' in: FFIWindowsLibraryFinder
