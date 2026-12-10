@@ -1,0 +1,1 @@
+Reading the input failed (e.g. buffer overflow); polling goes on.

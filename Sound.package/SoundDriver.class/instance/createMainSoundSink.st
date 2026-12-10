@@ -1,3 +1,0 @@
-accessing
-createMainSoundSink
-	^ self createNullSoundSink

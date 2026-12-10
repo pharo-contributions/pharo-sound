@@ -1,3 +1,0 @@
-accessing
-C
-	^ NoteC new

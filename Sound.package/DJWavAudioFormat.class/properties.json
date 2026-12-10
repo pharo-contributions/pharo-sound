@@ -1,0 +1,11 @@
+{
+	"commentStamp" : "",
+	"super" : "DJAudioFormat",
+	"category" : "Sound",
+	"classinstvars" : [ ],
+	"pools" : [ ],
+	"classvars" : [ ],
+	"instvars" : [ ],
+	"name" : "DJWavAudioFormat",
+	"type" : "normal"
+}

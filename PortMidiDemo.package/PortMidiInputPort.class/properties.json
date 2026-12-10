@@ -5,14 +5,7 @@
 	"classinstvars" : [ ],
 	"pools" : [ ],
 	"classvars" : [ ],
-	"instvars" : [
-		"bufferArray",
-		"process",
-		"receiverBlock",
-		"bufferArraySize",
-		"sysexBuffer",
-		"sysexReceiverBlock"
-	],
+	"instvars" : [ ],
 	"name" : "PortMidiInputPort",
 	"type" : "normal"
 }

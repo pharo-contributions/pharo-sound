@@ -1,0 +1,1 @@
+A MIDI device as PortMidi lists it. #identifier (interface/direction/name) stays stable across PortMidi re-initialisations, unlike #id.

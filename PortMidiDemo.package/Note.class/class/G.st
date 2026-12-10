@@ -1,3 +1,0 @@
-accessing
-G
-	^ NoteG new

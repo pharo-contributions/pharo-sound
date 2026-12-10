@@ -1,0 +1,4 @@
+accessing
+formatName
+
+	^ 'AIFF' 

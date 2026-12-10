@@ -1,0 +1,4 @@
+accessing
+dataSize
+
+	^ 1

@@ -1,0 +1,14 @@
+{
+	"commentStamp" : "<historical>",
+	"super" : "MIDIMessageVisitor",
+	"category" : "MIDI-Tutorial-Model",
+	"classinstvars" : [ ],
+	"pools" : [ ],
+	"classvars" : [ ],
+	"instvars" : [
+		"keysDown",
+		"announcer"
+	],
+	"name" : "MIDIKeyboardState",
+	"type" : "normal"
+}

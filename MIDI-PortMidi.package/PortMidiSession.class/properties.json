@@ -1,0 +1,16 @@
+{
+	"commentStamp" : "<historical>",
+	"super" : "Object",
+	"category" : "MIDI-PortMidi-Core",
+	"classinstvars" : [
+		"current"
+	],
+	"pools" : [ ],
+	"classvars" : [ ],
+	"instvars" : [
+		"ports",
+		"started"
+	],
+	"name" : "PortMidiSession",
+	"type" : "normal"
+}

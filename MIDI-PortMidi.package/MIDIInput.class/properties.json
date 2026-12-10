@@ -1,0 +1,17 @@
+{
+	"commentStamp" : "<historical>",
+	"super" : "MIDIPort",
+	"category" : "MIDI-PortMidi-Devices",
+	"classinstvars" : [ ],
+	"pools" : [ ],
+	"classvars" : [ ],
+	"instvars" : [
+		"announcer",
+		"parser",
+		"buffer",
+		"filter",
+		"channelMask"
+	],
+	"name" : "MIDIInput",
+	"type" : "normal"
+}

@@ -1,0 +1,4 @@
+testing
+isForChannel: aChannel
+
+	^ false

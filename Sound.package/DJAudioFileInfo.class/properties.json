@@ -1,0 +1,21 @@
+{
+	"commentStamp" : "",
+	"super" : "Object",
+	"category" : "Sound",
+	"classinstvars" : [ ],
+	"pools" : [ ],
+	"classvars" : [ ],
+	"instvars" : [
+		"filePath",
+		"sampleRate",
+		"bitsPerSample",
+		"lengthInSamples",
+		"numChannels",
+		"usesFloatingPoint",
+		"metadata",
+		"dataOffset",
+		"dataSize"
+	],
+	"name" : "DJAudioFileInfo",
+	"type" : "normal"
+}

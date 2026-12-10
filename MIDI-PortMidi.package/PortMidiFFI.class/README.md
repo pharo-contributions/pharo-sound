@@ -1,0 +1,1 @@
+I bind the PortMidi C library (portmidi.h, porttime.h). I only translate calls: results are checked by callers through PortMidiError class>>check:.

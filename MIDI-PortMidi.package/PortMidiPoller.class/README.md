@@ -1,0 +1,1 @@
+I poll every open MIDIInput from a timing-priority process and only enqueue announcements; a separate user-priority process delivers them, catching handler errors. See doc/MIDI-input-delivery.md.

@@ -1,4 +1,4 @@
 api
 open
 
-	self subclassResponsibility
+	port := self class portClass named: portName

@@ -1,0 +1,62 @@
+name: Run Tests
+
+on:
+  push:
+    paths-ignore:
+      - '**.md'
+      - 'doc/**'
+  pull_request:
+    paths-ignore:
+      - '**.md'
+      - 'doc/**'
+  workflow_dispatch:
+
+# MIDI on CI runners:
+# - No runner has a MIDI loopback port (IAC Driver / loopMIDI), so MIDILoopbackTest skips itself.
+# - Linux runners have no sound modules loaded. We try to load the ALSA sequencer so PortMidi
+#   can create virtual ports; if that fails, MIDIPortMidiTest>>testVirtualOutputLifecycle skips.
+# - macOS runners have CoreMIDI, so virtual ports work there.
+# - The PortMidi library is copied next to the image by BaselineOfPharoSound>>postload:package:.
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    name: ${{ matrix.smalltalk }} on ${{ matrix.os }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest
+          - macos-15
+          - windows-latest
+        smalltalk: [ Pharo64-14 ]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup SmalltalkCI
+        uses: hpi-swa/setup-smalltalkCI@v1
+        with:
+          smalltalk-image: ${{ matrix.smalltalk }}
+
+      - name: Install ALSA (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libasound2t64 || sudo apt-get install -y libasound2
+
+      - name: Load the ALSA sequencer (Linux, best effort)
+        if: runner.os == 'Linux'
+        continue-on-error: true
+        run: |
+          sudo apt-get install -y "linux-modules-extra-$(uname -r)"
+          sudo modprobe snd-seq
+          sudo chmod 666 /dev/snd/seq
+          ls -l /dev/snd
+
+      - name: Run SmalltalkCI
+        shell: bash
+        timeout-minutes: 20
+        run: smalltalkci -s ${{ matrix.smalltalk }} .smalltalk.ston

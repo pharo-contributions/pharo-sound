@@ -1,0 +1,1 @@
+A MIDIMonitor logged a new entry.

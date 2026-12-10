@@ -1,0 +1,13 @@
+{
+	"commentStamp" : "<historical>",
+	"super" : "Announcement",
+	"category" : "MIDI-PortMidi-Announcements",
+	"classinstvars" : [ ],
+	"pools" : [ ],
+	"classvars" : [ ],
+	"instvars" : [
+		"input"
+	],
+	"name" : "MIDIInputAnnouncement",
+	"type" : "normal"
+}

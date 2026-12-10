@@ -1,0 +1,19 @@
+{
+	"commentStamp" : "",
+	"super" : "FFIStructure",
+	"category" : "MIDI-PortMidi-FFI",
+	"classinstvars" : [ ],
+	"pools" : [ ],
+	"classvars" : [
+		"OFFSET_INPUT",
+		"OFFSET_INTERF",
+		"OFFSET_IS_VIRTUAL",
+		"OFFSET_NAME",
+		"OFFSET_OPENED",
+		"OFFSET_OUTPUT",
+		"OFFSET_STRUCTVERSION"
+	],
+	"instvars" : [ ],
+	"name" : "PortMidiDeviceInfoStruct",
+	"type" : "normal"
+}

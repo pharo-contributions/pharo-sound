@@ -1,4 +1,5 @@
 resetting
 reset
-	self terminate.
-	^ self initializePortMidi
+
+	self portMidiTerminate.
+	^ self portMidiInitialize

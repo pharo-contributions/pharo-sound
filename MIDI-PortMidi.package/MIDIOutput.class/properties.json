@@ -1,0 +1,13 @@
+{
+	"commentStamp" : "<historical>",
+	"super" : "MIDIPort",
+	"category" : "MIDI-PortMidi-Devices",
+	"classinstvars" : [ ],
+	"pools" : [ ],
+	"classvars" : [ ],
+	"instvars" : [
+		"latency"
+	],
+	"name" : "MIDIOutput",
+	"type" : "normal"
+}

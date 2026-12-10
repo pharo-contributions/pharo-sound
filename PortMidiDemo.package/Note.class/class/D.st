@@ -1,3 +1,0 @@
-accessing
-D
-	^ NoteD new

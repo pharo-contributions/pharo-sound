@@ -1,0 +1,4 @@
+testing
+isController
+
+	^ true

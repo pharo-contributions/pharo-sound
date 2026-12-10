@@ -1,0 +1,4 @@
+constants
+eventsPerRead
+
+	^ 64

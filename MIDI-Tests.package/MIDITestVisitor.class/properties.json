@@ -1,0 +1,11 @@
+{
+	"commentStamp" : "",
+	"super" : "MIDIMessageVisitor",
+	"category" : "MIDI-Tests-Model",
+	"classinstvars" : [ ],
+	"pools" : [ ],
+	"classvars" : [ ],
+	"instvars" : [ ],
+	"name" : "MIDITestVisitor",
+	"type" : "normal"
+}

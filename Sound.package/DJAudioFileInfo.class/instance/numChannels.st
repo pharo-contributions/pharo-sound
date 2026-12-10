@@ -1,0 +1,4 @@
+accessing
+numChannels
+
+	^ numChannels

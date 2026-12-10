@@ -1,0 +1,16 @@
+{
+	"commentStamp" : "",
+	"super" : "Object",
+	"category" : "MIDI-Core-Messages",
+	"classinstvars" : [ ],
+	"pools" : [ ],
+	"classvars" : [
+		"StatusTable"
+	],
+	"instvars" : [
+		"bytes",
+		"timestamp"
+	],
+	"name" : "MIDIMessage",
+	"type" : "normal"
+}

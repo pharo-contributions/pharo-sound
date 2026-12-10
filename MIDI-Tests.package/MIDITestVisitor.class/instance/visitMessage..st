@@ -1,0 +1,4 @@
+visiting
+visitMessage: aMessage
+
+	^ #other

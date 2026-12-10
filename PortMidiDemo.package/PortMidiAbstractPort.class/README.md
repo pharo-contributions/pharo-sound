@@ -1,0 +1,1 @@
+Deprecated ByteArray-based wrapper around MIDIInput / MIDIOutput.

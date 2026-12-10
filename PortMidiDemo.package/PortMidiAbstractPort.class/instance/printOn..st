@@ -1,7 +1,5 @@
 printing
-printOn: ws
+printOn: aStream
 
-	super printOn: ws.
-	ws << ' ('.
-	self portName.
-	ws << ')'
+	super printOn: aStream.
+	aStream << ' (' << portName asString << ')'

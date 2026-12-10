@@ -1,0 +1,1 @@
+Deprecated entry point kept for compatibility: use MIDIInput / MIDIOutput (package MIDI-PortMidi).

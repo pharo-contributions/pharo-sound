@@ -1,3 +1,0 @@
-accessing
-Bb
-	^ NoteBFlat new

@@ -1,0 +1,11 @@
+{
+	"commentStamp" : "",
+	"super" : "MIDIParserState",
+	"category" : "MIDI-Core-Parsing",
+	"classinstvars" : [ ],
+	"pools" : [ ],
+	"classvars" : [ ],
+	"instvars" : [ ],
+	"name" : "MIDIParserCollecting",
+	"type" : "normal"
+}

@@ -1,0 +1,4 @@
+testing
+isOutput
+
+	^ direction = #output

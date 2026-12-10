@@ -1,5 +1,5 @@
 {
-	"commentStamp" : "",
+	"commentStamp" : "<historical>",
 	"super" : "Object",
 	"category" : "PortMidiDemo-API",
 	"classinstvars" : [ ],
@@ -7,7 +7,7 @@
 	"classvars" : [ ],
 	"instvars" : [
 		"portName",
-		"handle"
+		"port"
 	],
 	"name" : "PortMidiAbstractPort",
 	"type" : "normal"

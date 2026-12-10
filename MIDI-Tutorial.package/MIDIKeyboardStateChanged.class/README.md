@@ -1,0 +1,1 @@
+A key of a MIDIKeyboardState went down or up. Subscribe to me for both; subscribe to MIDIKeyPressed or MIDIKeyReleased for just one of them (JUCE: MidiKeyboardState::Listener handleNoteOn/handleNoteOff).
